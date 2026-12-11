@@ -1,0 +1,58 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ibank-api
+  datasource:
+    url: jdbc:h2:mem:ibank;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+  jackson:
+    default-property-inclusion: non_null
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    display-request-duration: true
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  jwt:
+    # Troque em producao! Minimo de 32 caracteres. Use a variavel de ambiente JWT_SECRET.
+    secret: ${JWT_SECRET:change-this-secret-key-to-something-very-long-and-random-123456}
+    access-expiration-minutes: 30
+    refresh-expiration-days: 7
+  otp:
+    expiration-minutes: 5
+    # Em desenvolvimento devolvemos o OTP na resposta (nao ha SMS/e-mail real).
+    expose-in-response: true
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://localhost:4173
+  banking:
+    bank-name: iBank
+    default-currency: USD
+    welcome-bonus: 500.00
+    external-transfer-fee: 2.50
+    transfer-limit: 10000.00
+    withdrawal-limit: 2000.00
+    exchange-spread: 0.01
+  seed:
+    reference: true
+    demo: true
