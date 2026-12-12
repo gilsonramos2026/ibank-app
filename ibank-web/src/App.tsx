@@ -1,12 +1,12 @@
 import { type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useAuth } from './context/AuthContext';
 import { PageLoading } from './components/ui';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import NotFound from './pages/NotFound';
 import Layout from './components/layout/Layout';
+import { useAuth } from './context/auth';
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
