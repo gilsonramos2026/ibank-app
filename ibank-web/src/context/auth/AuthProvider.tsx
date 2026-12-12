@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { authApi, userApi } from '../../api/endpoints';
 import { LOGOUT_EVENT, tokens } from '../../api/client';
 import type { Language, User } from '../../types';
 import { setLocale } from '../../lib/format';
 import type { AuthState, RegisterInput } from './auth.types';
+import { authApi, userApi } from '../../api';
 import { AuthContext } from './AuthContext';
 
 export function AuthProvider({ children }: { children: ReactNode }) {

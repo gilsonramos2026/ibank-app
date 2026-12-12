@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
-import { authApi } from '../api/endpoints';
 import { errorMessage } from '../api/client';
 import { Alert, Button, Input } from '../components/ui';
 import { AuthShell } from '../components/auth/AuthShell';
+import { authApi } from '../api';
 
 type Step = 'email' | 'otp' | 'password' | 'done';
 

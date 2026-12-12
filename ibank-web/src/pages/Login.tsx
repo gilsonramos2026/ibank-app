@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { errorMessage } from '../api/client';
 import { Alert, Button, Input } from '../components/ui';
 import { AuthShell } from '../components/auth/AuthShell';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth';
 
 export default function Login() {
   const { login, user } = useAuth();

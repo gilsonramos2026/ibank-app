@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '../../context/AuthContext';
 import { messagesApi } from '../../api/messages';
 import { Sidebar } from './Sidebar';
 import { MobileNav } from './MobileNav';
+import { useAuth } from '../../context/auth';
 
 export default function Layout() {
   const { user, logout } = useAuth();
