@@ -1,7 +1,7 @@
 package com.ibank.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ibank.dto.CommonDto.ApiError;
+import com.ibank.dto.common.response.ApiError;
 import com.ibank.security.JwtAuthFilter;
 import com.ibank.security.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -25,24 +25,35 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+
     private final JwtService jwtService;
     private final AppProperties props;
     private final ObjectMapper objectMapper;
+
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .headers(h -> h.frameOptions(f -> f.sameOrigin())) // necessario para o H2 console
+                .headers(h -> h.frameOptions(f -> f.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**", "/api/v1/branches/**", "/api/v1/exchange/rates",
-                                "/api/v1/interest-rates", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
-                                "/h2-console/**", "/error").permitAll()
+                        .requestMatchers(
+                                "/api/v1/auth/**",
+                                "/api/v1/branches/**",
+                                "/api/v1/exchange/rates",
+                                "/api/v1/interest-rates",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/h2-console/**",
+                                "/error"
+                        ).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) ->
@@ -53,10 +64,12 @@ public class SecurityConfig {
                 .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
+
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration cfg = new CorsConfiguration();
@@ -68,11 +81,12 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", cfg);
         return source;
     }
+
     private void writeError(HttpServletResponse res, HttpStatus status, String message, String path)
             throws IOException {
         res.setStatus(status.value());
         res.setContentType(MediaType.APPLICATION_JSON_VALUE);
         objectMapper.writeValue(res.getWriter(),
-                new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), message, path, null));
+                new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), message, path, List.of()));
     }
 }
