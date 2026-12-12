@@ -1,7 +1,13 @@
 import type { HTMLAttributes, ReactNode } from 'react';
-import { cn } from '../../lib/format';
+import { cn, formatMoney } from '../../lib/format';
+import type { Direction } from './Amount';
 
-export function Card({ className, children, ...rest }: { className?: string; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
+
+export function Card({
+  className,
+  children,
+  ...rest
+}: { className?: string; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={cn('rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100', className)} {...rest}>
       {children}
@@ -9,7 +15,15 @@ export function Card({ className, children, ...rest }: { className?: string; chi
   );
 }
 
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  action,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+}) {
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
       <div>
@@ -21,7 +35,15 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+export function Tabs<T extends string>({
+  tabs,
+  value,
+  onChange,
+}: {
+  tabs: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
   return (
     <div role="tablist" className="inline-flex rounded-xl bg-slate-100 p-1">
       {tabs.map((t) => (
@@ -43,6 +65,36 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { valu
   );
 }
 
+/** Valor monetario colorido: verde para credito, vermelho para debito. */
+export function Amount({
+  value,
+  currency,
+  direction,
+  className,
+}: {
+  value: number;
+  currency: string;
+  direction?: Direction;
+  className?: string;
+}) {
+  const sign = direction === 'CREDIT' ? '+' : direction === 'DEBIT' ? '−' : '';
+
+  return (
+    <span
+      className={cn(
+        'tabular-nums font-semibold',
+        direction === 'CREDIT' && 'text-emerald-600',
+        direction === 'DEBIT' && 'text-rose-600',
+        className,
+      )}
+    >
+      {sign}
+      {formatMoney(value, currency)}
+    </span>
+  );
+}
+
+/** Linha "rotulo ........ valor" usada em resumos e comprovantes. */
 export function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
