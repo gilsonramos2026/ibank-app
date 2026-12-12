@@ -1,10 +1,10 @@
 package com.ibank.service.impl;
 
 import com.ibank.config.AppProperties;
-import com.ibank.controller.OtpTokenRepository;
 import com.ibank.domain.entity.OtpToken;
 import com.ibank.domain.enums.OtpPurpose;
 import com.ibank.exception.ApiException;
+import com.ibank.repository.OtpTokenRepository;
 import com.ibank.service.OtpService;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

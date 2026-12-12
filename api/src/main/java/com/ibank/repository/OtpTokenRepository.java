@@ -1,4 +1,4 @@
-package com.ibank.controller;
+package com.ibank.repository;
 
 import com.ibank.domain.entity.OtpToken;
 import com.ibank.domain.enums.OtpPurpose;
