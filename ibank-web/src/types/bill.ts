@@ -1,0 +1,1 @@
+export type BillType = 'ELECTRIC' | 'WATER' | 'INTERNET' | 'GAS' | 'TV';
