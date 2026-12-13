@@ -5,7 +5,7 @@ import type { Language, User } from '../../types';
 import { setLocale } from '../../lib/format';
 import type { AuthState, RegisterInput } from './auth.types';
 import { authApi, userApi } from '../../api';
-import { AuthContext } from './AuthContext';
+import { AuthContext } from './authContext';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
