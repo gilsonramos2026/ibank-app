@@ -1,8 +1,10 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
-import type { ApiErrorBody, AuthResponse } from "./types";
+import type { ApiErrorBody, AuthResponse } from "../types";
+
 export const BASE_URL: string = import.meta.env.VITE_API_URL ?? "/api/v1";
 const ACCESS_KEY = "ibank.access";
 const REFRESH_KEY = "ibank.refresh";
+
 /** Armazenamento dos tokens (localStorage com try/catch: pode estar bloqueado em modo privado). */
 export const tokens = {
   access: () => safeGet(ACCESS_KEY),
@@ -16,6 +18,7 @@ export const tokens = {
     safeRemove(REFRESH_KEY);
   },
 };
+
 function safeGet(key: string): string | null {
   try {
     return localStorage.getItem(key);
@@ -23,6 +26,7 @@ function safeGet(key: string): string | null {
     return null;
   }
 }
+
 function safeSet(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
@@ -30,6 +34,7 @@ function safeSet(key: string, value: string) {
     /* ignore */
   }
 }
+
 function safeRemove(key: string) {
   try {
     localStorage.removeItem(key);
@@ -37,18 +42,23 @@ function safeRemove(key: string) {
     /* ignore */
   }
 }
+
 export const LOGOUT_EVENT = "ibank:logout";
+
 export const api = axios.create({
   baseURL: BASE_URL,
   headers: { "Content-Type": "application/json" },
 });
+
 api.interceptors.request.use((config) => {
   const token = tokens.access();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
+
 // --- refresh automatico: ao receber 401 tenta renovar o token UMA vez e repete a requisicao ---
 let refreshing: Promise<string | null> | null = null;
+
 async function refreshAccessToken(): Promise<string | null> {
   const refresh = tokens.refresh();
   if (!refresh) return null;
@@ -63,7 +73,9 @@ async function refreshAccessToken(): Promise<string | null> {
     return null;
   }
 }
+
 type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -90,6 +102,7 @@ api.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
 /** Extrai uma mensagem amigavel de qualquer erro (ApiError do backend, erro de rede, etc.). */
 export function errorMessage(error: unknown): string {
   if (axios.isAxiosError<ApiErrorBody>(error)) {
