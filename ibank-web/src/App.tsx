@@ -11,6 +11,7 @@ import { useAuth } from './context/auth';
 const Accounts = lazy(() => import('./pages/Accounts'));
 const Cards = lazy(() => import('./pages/Cards'));
 const Messages = lazy(() => import('./pages/Messages'));
+const Beneficiaries = lazy(() => import('./pages/Beneficiaries'));
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="cards" element={<Cards />} />
           <Route path="messages" element={<Messages />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="beneficiaries" element={<Beneficiaries />} />
         </Route>
       </Routes>
     </Suspense>
