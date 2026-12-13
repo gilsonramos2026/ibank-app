@@ -5,7 +5,7 @@ import { Button, Modal, Select } from '../ui';
 export interface CurrencyRateOption {
   currencyCode: string;
   currencyName: string;
-  flag?: string;
+  flag?: string | null;
 }
 
 interface CreateAccountModalProps {

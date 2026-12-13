@@ -1,9 +1,9 @@
 import { api } from './client';
-import type { CurrencyRateOption } from '../components/accounts/CreateAccountModal';
+import type { RateResponse } from '../types/exchange';
 
 export const ratesApi = {
-  list: async (): Promise<CurrencyRateOption[]> => {
-    const response = await api.get<CurrencyRateOption[]>('/rates');
-    return response.data;
+  list: async (): Promise<RateResponse[]> => {
+    const { data } = await api.get<RateResponse[]>('/exchange/rates');
+    return data;
   },
 };
