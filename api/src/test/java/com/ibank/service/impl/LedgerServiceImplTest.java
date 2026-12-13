@@ -1,4 +1,4 @@
-package com.ibank.service;
+package com.ibank.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -16,7 +16,7 @@ import com.ibank.domain.enums.TransactionType;
 import com.ibank.exception.ApiException;
 import com.ibank.repository.AccountRepository;
 import com.ibank.repository.BankTransactionRepository;
-import com.ibank.service.impl.LedgerServiceImpl;
+
 import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
