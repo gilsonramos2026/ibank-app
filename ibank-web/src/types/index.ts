@@ -9,3 +9,4 @@ export * from './message';
 export * from './bill';
 export * from './beneficiary';
 export * from './exchange';
+export * from './transfer';

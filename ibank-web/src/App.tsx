@@ -9,6 +9,7 @@ import Layout from './components/layout/Layout';
 import { useAuth } from './context/auth';
 
 const Accounts = lazy(() => import('./pages/Accounts'));
+const Transfer = lazy(() => import('./pages/Transfer'));
 const Cards = lazy(() => import('./pages/Cards'));
 const Messages = lazy(() => import('./pages/Messages'));
 const Beneficiaries = lazy(() => import('./pages/Beneficiaries'));
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="messages" element={<Messages />} />
           <Route path="*" element={<NotFound />} />
           <Route path="beneficiaries" element={<Beneficiaries />} />
+          <Route path="transfer" element={<Transfer />} />
         </Route>
       </Routes>
     </Suspense>
