@@ -1,6 +1,6 @@
 import { Landmark, LogOut } from 'lucide-react';
 import { initials } from '../../lib/format';
-import { NavItems } from './NavItems';
+import { NavLinks } from './NavLinks';
 
 interface SidebarUser {
   fullName: string;
@@ -23,7 +23,7 @@ export function Sidebar({
         <span className="text-2xl font-extrabold tracking-tight">iBank</span>
       </div>
       <div className="-mr-2 flex-1 overflow-y-auto pr-2">
-        <NavItems unread={unread} />
+        <NavLinks unread={unread} />
       </div>
       <div className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-4">
         <div className="flex size-10 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
@@ -33,7 +33,12 @@ export function Sidebar({
           <p className="truncate text-sm font-semibold">{user?.fullName}</p>
           <p className="truncate text-xs text-slate-500">{user?.email}</p>
         </div>
-        <button type="button" onClick={onLogout} aria-label="Sair" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-rose-600">
+        <button
+          type="button"
+          onClick={onLogout}
+          aria-label="Sair"
+          className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-rose-600"
+        >
           <LogOut className="size-5" />
         </button>
       </div>

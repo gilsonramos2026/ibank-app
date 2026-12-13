@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { errorMessage } from '../api/client';
 import { Alert, Button, Input } from '../components/ui';
 import { AuthShell } from '../components/auth/AuthShell';
-import { useAuth } from '../context/auth';
+import { useAuth } from '../context/auth/useAuth';
 
 const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,72}$/;
 
