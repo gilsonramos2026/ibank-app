@@ -10,12 +10,12 @@ import java.math.BigDecimal;
 public record QuoteRequest(
         @NotBlank(message = "Moeda de origem é obrigatória")
         @Size(min = 3, max = 3, message = "Moeda de origem deve ter 3 caracteres")
-        @Pattern(regexp = "^[A-Z]{3}$", message = "Moeda de origem deve conter apenas 3 letras maiúsculas")
+        @Pattern(regexp = "^[A-Za-z]{3}$", message = "Moeda de origem deve conter apenas 3 letras")
         String from,
 
         @NotBlank(message = "Moeda de destino é obrigatória")
         @Size(min = 3, max = 3, message = "Moeda de destino deve ter 3 caracteres")
-        @Pattern(regexp = "^[A-Z]{3}$", message = "Moeda de destino deve conter apenas 3 letras maiúsculas")
+        @Pattern(regexp = "^[A-Za-z]{3}$", message = "Moeda de destino deve conter apenas 3 letras")
         String to,
 
         @NotNull(message = "Valor é obrigatório")
