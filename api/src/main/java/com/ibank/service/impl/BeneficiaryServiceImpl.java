@@ -56,7 +56,12 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
             throw ApiException.conflict("Outro beneficiário já utiliza este número de conta");
         }
 
-        mapper.updateEntity(req, beneficiary);
+        beneficiary.setName(req.name().trim());
+        beneficiary.setAccountNumber(normalizedAccount);
+        beneficiary.setBankName(req.bankName() != null ? req.bankName().trim() : null);
+        beneficiary.setPhone(req.phone() != null ? req.phone().trim() : null);
+        beneficiary.setFavorite(req.favorite());
+
         return mapper.toResponse(beneficiary);
     }
 
@@ -68,6 +73,6 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
 
     private Beneficiary find(Long userId, Long id) {
         return beneficiaries.findByIdAndOwnerId(id, userId)
-                .orElseThrow(() -> ApiException.notFound("Beneficiario não encontrado"));
+                .orElseThrow(() -> ApiException.notFound("Beneficiário não encontrado"));
     }
 }

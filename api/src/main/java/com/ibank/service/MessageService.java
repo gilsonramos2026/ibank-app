@@ -1,5 +1,6 @@
 package com.ibank.service;
 
+
 import com.ibank.dto.message.response.MessageResponse;
 
 import java.util.List;
@@ -19,5 +20,4 @@ public interface MessageService {
 
     /** Notificacao interna enviada pelo banco (usada por outros services). */
     void notifyUser(Long userId, String title, String body);
-
 }
