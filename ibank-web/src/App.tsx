@@ -7,6 +7,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import NotFound from './pages/NotFound';
 import Layout from './components/layout/Layout';
 import { useAuth } from './context/auth';
+import Withdraw from './pages/Withdraw';
 
 const Accounts = lazy(() => import('./pages/Accounts'));
 const Transfer = lazy(() => import('./pages/Transfer'));
@@ -17,7 +18,9 @@ const Exchange = lazy(() => import('./pages/Exchange'));
 const Bills = lazy(() => import('./pages/Bills'));
 const Topup = lazy(() => import('./pages/Topup'));
 const Branches = lazy(() => import('./pages/Branches'));
-const Withdraw = lazy(() => import('./pages/withdraw'));
+const Savings = lazy(() => import('./pages/Savings'));
+const Rates = lazy(() => import('./pages/Rates'));
+
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -56,6 +59,9 @@ export default function App() {
           <Route path="topup" element={<Topup />} />
           <Route path="branches" element={<Branches />} />
           <Route path="withdraw" element={<Withdraw />} />
+          <Route path="savings" element={<Savings />} />
+          <Route path="rates" element={<Rates />} />
+
 
         </Route>
       </Routes>
