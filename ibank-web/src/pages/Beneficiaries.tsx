@@ -18,6 +18,7 @@ export default function Beneficiaries() {
   const [editing, setEditing] = useState<Beneficiary | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [formError, setFormError] = useState('');
+  const [actionError, setActionError] = useState('');
 
   const refreshBeneficiaries = () =>
     queryClient.invalidateQueries({ queryKey: ['beneficiaries'] });
@@ -30,6 +31,8 @@ export default function Beneficiaries() {
     onSuccess: async () => {
       setModalOpen(false);
       setEditing(null);
+      setFormError('');
+      setActionError('');
       await refreshBeneficiaries();
     },
     onError: (err) => setFormError(errorMessage(err)),
@@ -37,7 +40,11 @@ export default function Beneficiaries() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => beneficiariesApi.remove(id),
-    onSuccess: refreshBeneficiaries,
+    onSuccess: async () => {
+      setActionError('');
+      await refreshBeneficiaries();
+    },
+    onError: (err) => setActionError(errorMessage(err)),
   });
 
   const toggleFavoriteMutation = useMutation({
@@ -49,23 +56,30 @@ export default function Beneficiaries() {
         phone: b.phone ?? undefined,
         favorite: !b.favorite,
       }),
-    onSuccess: refreshBeneficiaries,
+    onSuccess: async () => {
+      setActionError('');
+      await refreshBeneficiaries();
+    },
+    onError: (err) => setActionError(errorMessage(err)),
   });
 
   function openCreateModal() {
     setEditing(null);
     setFormError('');
+    setActionError('');
     setModalOpen(true);
   }
 
   function openEditModal(beneficiary: Beneficiary) {
     setEditing(beneficiary);
     setFormError('');
+    setActionError('');
     setModalOpen(true);
   }
 
   function handleDelete(beneficiary: Beneficiary) {
     if (window.confirm(`Excluir ${beneficiary.name}?`)) {
+      setActionError('');
       deleteMutation.mutate(beneficiary.id);
     }
   }
@@ -85,6 +99,12 @@ export default function Beneficiaries() {
         }
       />
 
+      {actionError && (
+        <div className="mb-4">
+          <Alert kind="error">{actionError}</Alert>
+        </div>
+      )}
+
       {!data?.length ? (
         <EmptyState
           icon={<Users />}
@@ -100,7 +120,10 @@ export default function Beneficiaries() {
             <BeneficiaryCard
               key={beneficiary.id}
               beneficiary={beneficiary}
-              onToggleFavorite={(b) => toggleFavoriteMutation.mutate(b)}
+              onToggleFavorite={(b) => {
+                setActionError('');
+                toggleFavoriteMutation.mutate(b);
+              }}
               onEdit={openEditModal}
               onDelete={handleDelete}
             />
