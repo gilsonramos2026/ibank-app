@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Transaction } from '../../types';
-import { TransactionRow } from '../transactionRow';
 import { Card, EmptyState } from '../ui';
+import { TransactionRow } from '../ui/TransactionRow';
 
 interface RecentTransactionsSectionProps {
   transactions: Transaction[];
