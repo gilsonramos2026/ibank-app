@@ -22,6 +22,7 @@ const Branches = lazy(() => import('./pages/Branches'));
 const Savings = lazy(() => import('./pages/Savings'));
 const Rates = lazy(() => import('./pages/Rates'));
 const History = lazy(() => import('./pages/History'));
+const Settings = lazy(() => import('./pages/Settings'));
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="rates" element={<Rates />} />
           <Route path="history" element={<History />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
       </Routes>
     </Suspense>
