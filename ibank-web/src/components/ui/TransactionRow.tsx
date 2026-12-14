@@ -2,8 +2,10 @@ import {
   ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, CreditCard, PiggyBank, Receipt, ShoppingBag, Smartphone,
   type LucideIcon,
 } from 'lucide-react';
-import type { Transaction, TransactionType } from '../api/types';
 import { formatDateTime } from '../../lib/format';
+import { Amount } from './index';
+import type { Transaction, TransactionType } from '../../types';
+import { txTypeLabel } from '../../lib';
 
 const icons: Record<TransactionType, LucideIcon> = {
   TRANSFER_OUT: ArrowUpRight,

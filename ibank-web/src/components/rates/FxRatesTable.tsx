@@ -1,6 +1,15 @@
 import { formatNumber } from '../../lib/format';
 import { Card } from '../ui';
 
+export interface FxRate {
+  currencyCode: string;
+  currencyName: string;
+  flag: string;
+  buy: number;
+  sell: number;
+  usdRate: number;
+}
+
 interface FxRatesTableProps {
   rates?: FxRate[];
 }
