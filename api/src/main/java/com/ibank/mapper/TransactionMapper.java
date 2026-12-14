@@ -3,7 +3,9 @@ package com.ibank.mapper;
 import com.ibank.domain.entity.Account;
 import com.ibank.domain.entity.BankTransaction;
 import com.ibank.dto.transaction.response.TransactionResponse;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class TransactionMapper {
 
     private TransactionMapper() {

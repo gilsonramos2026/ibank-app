@@ -3,7 +3,9 @@ package com.ibank.mapper;
 import com.ibank.domain.entity.Account;
 import com.ibank.dto.account.response.AccountLookupResponse;
 import com.ibank.dto.account.response.AccountResponse;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class AccountMapper {
 
     private AccountMapper() {
