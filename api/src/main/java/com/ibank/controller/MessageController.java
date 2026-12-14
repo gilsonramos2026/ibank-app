@@ -1,16 +1,18 @@
 package com.ibank.controller;
 
 import com.ibank.dto.common.response.MessageResponse;
+import com.ibank.dto.message.request.SendMessageRequest;
 import com.ibank.dto.message.response.UnreadCountResponse;
 import com.ibank.security.AuthenticatedUser;
 import com.ibank.service.MessageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/messages")
@@ -31,6 +33,15 @@ public class MessageController {
     @Operation(summary = "Quantidade de notificacoes nao lidas")
     public UnreadCountResponse unread(@AuthenticationPrincipal AuthenticatedUser user) {
         return new UnreadCountResponse(messageService.unreadCount(user.id()));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Envia uma mensagem ao suporte (recebe resposta automatica)")
+    public List<com.ibank.dto.message.response.MessageResponse> send(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @Valid @RequestBody SendMessageRequest request) {
+        return messageService.send(user.id(), request.body());
     }
 
     @PostMapping("/{id}/read")

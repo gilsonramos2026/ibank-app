@@ -18,13 +18,13 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class MessageServiceImpl implements MessageService {
 
-    private final MessageRepository messageRepository;
-    private final UserRepository userRepository;
+    private final MessageRepository messages;
+    private final UserRepository users;
 
     @Override
     @Transactional(readOnly = true)
     public List<MessageResponse> list(Long userId) {
-        return messageRepository.findByUserIdOrderByCreatedAtAscIdAsc(userId)
+        return messages.findByUserIdOrderByCreatedAtAscIdAsc(userId)
                 .stream()
                 .map(MessageMapper::toResponse)
                 .toList();
@@ -33,14 +33,14 @@ public class MessageServiceImpl implements MessageService {
     @Override
     @Transactional
     public List<MessageResponse> send(Long userId, String body) {
-        User user = userRepository.getReferenceById(userId);
-        Message mine = messageRepository.save(Message.builder()
+        User user = users.getReferenceById(userId);
+        Message mine = messages.save(Message.builder()
                 .user(user)
                 .sender(MessageSender.USER)
                 .body(body.trim())
                 .read(true)
                 .build());
-        Message reply = messageRepository.save(Message.builder()
+        Message reply = messages.save(Message.builder()
                 .user(user)
                 .sender(MessageSender.BANK)
                 .title("iBank Support")
@@ -53,28 +53,28 @@ public class MessageServiceImpl implements MessageService {
     @Override
     @Transactional
     public void markRead(Long userId, Long messageId) {
-        Message message = messageRepository.findByIdAndUserId(messageId, userId)
-                .orElseThrow(() -> ApiException.notFound("Mensagem não encontrada"));
-        message.setRead(true);
+        Message m = messages.findByIdAndUserId(messageId, userId)
+                .orElseThrow(() -> ApiException.notFound("Message not found"));
+        m.setRead(true);
     }
 
     @Override
     @Transactional
     public int markAllRead(Long userId) {
-        return messageRepository.markAllRead(userId);
+        return messages.markAllRead(userId);
     }
 
     @Override
     @Transactional(readOnly = true)
     public long unreadCount(Long userId) {
-        return messageRepository.countByUserIdAndSenderAndReadFalse(userId, MessageSender.BANK);
+        return messages.countByUserIdAndSenderAndReadFalse(userId, MessageSender.BANK);
     }
 
     @Override
     @Transactional
     public void notifyUser(Long userId, String title, String body) {
-        messageRepository.save(Message.builder()
-                .user(userRepository.getReferenceById(userId))
+        messages.save(Message.builder()
+                .user(users.getReferenceById(userId))
                 .sender(MessageSender.BANK)
                 .title(title)
                 .body(body)
@@ -83,18 +83,18 @@ public class MessageServiceImpl implements MessageService {
 
     private String autoReply(String text) {
         String t = text.toLowerCase();
-        if (t.contains("card") || t.contains("cartao") || t.contains("cartão")) {
-            return "Voce pode bloquear ou desbloquear qualquer cartao na hora em Cartoes. Se foi perdido ou roubado, bloqueie agora e emitiremos um novo.";
+        if (t.contains("card") || t.contains("cartão") || t.contains("cartao")) {
+            return "Você pode bloquear ou desbloquear qualquer cartão instantaneamente em Cartões. Se foi perdido ou roubado, bloqueie agora e emitiremos um novo.";
         }
-        if (t.contains("transfer") || t.contains("transferencia") || t.contains("transferência")) {
-            return "As transferencias sao confirmadas com um codigo de uso unico. Transferencias para outros bancos podem ter uma pequena tarifa e levar alguns minutos.";
+        if (t.contains("transfer") || t.contains("transferência") || t.contains("transferencia")) {
+            return "As transferências são confirmadas com um código de uso único. Transferências para outros bancos podem ter taxa e levar alguns minutos.";
         }
         if (t.contains("password") || t.contains("senha")) {
-            return "Voce pode alterar sua senha em Configuracoes > Seguranca ou usar 'Esqueci a senha' na tela de login.";
+            return "Você pode alterar a sua senha em Configurações > Segurança ou usar 'Esqueci a senha' na tela de login.";
         }
         if (t.contains("limit") || t.contains("limite")) {
-            return "Seu limite por transferencia aparece na tela de Transferencia. Fale com uma agencia para solicitar um limite maior.";
+            return "O seu limite por transferência é exibido na tela de Transferência. Fale com o suporte para solicitar um limite maior.";
         }
-        return "Obrigado por entrar em contato! Um atendente respondera em breve. Enquanto isso, veja os topicos de Ajuda em Configuracoes.";
+        return "Obrigado por entrar em contato! Um atendente responderá em breve. Enquanto isso, veja os tópicos de ajuda em Configurações.";
     }
 }
