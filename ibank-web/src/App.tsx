@@ -14,6 +14,8 @@ const Cards = lazy(() => import('./pages/Cards'));
 const Messages = lazy(() => import('./pages/Messages'));
 const Beneficiaries = lazy(() => import('./pages/Beneficiaries'));
 const Exchange = lazy(() => import('./pages/Exchange'));
+const Bills = lazy(() => import('./pages/Bills'));
+const Topup = lazy(() => import('./pages/Topup'));
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -48,8 +50,8 @@ export default function App() {
           <Route path="beneficiaries" element={<Beneficiaries />} />
           <Route path="transfer" element={<Transfer />} />
           <Route path="exchange" element={<Exchange />} />
-
-          
+          <Route path="bills" element={<Bills />} />
+          <Route path="topup" element={<Topup />} />
         </Route>
       </Routes>
     </Suspense>
