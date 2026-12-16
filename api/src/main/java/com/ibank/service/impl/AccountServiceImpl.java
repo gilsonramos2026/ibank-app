@@ -43,7 +43,7 @@ public class AccountServiceImpl implements AccountService {
     @Transactional
     public AccountResponse create(Long userId, CreateAccountRequest request) {
         User owner = users.findById(userId)
-                .orElseThrow(() -> ApiException.notFound("Usuario nao encontrado"));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado"));
         return AccountMapper.toResponse(openAccount(owner, request.type(), request.currency()));
     }
 
@@ -59,7 +59,7 @@ public class AccountServiceImpl implements AccountService {
         Account account = getOwnedForUpdate(userId, accountId);
 
         if (!account.isActive()) {
-            throw ApiException.unprocessable("A conta ja esta encerrada");
+            throw ApiException.unprocessable("A conta já está encerrada");
         }
         if (account.getBalance().signum() != 0) {
             throw ApiException.unprocessable("Somente contas com saldo zero podem ser encerradas");
@@ -69,7 +69,7 @@ public class AccountServiceImpl implements AccountService {
                 .filter(Account::isActive)
                 .count();
         if (activeCount <= 1) {
-            throw ApiException.unprocessable("Voce deve manter pelo menos uma conta ativa");
+            throw ApiException.unprocessable("Você deve manter pelo menos uma conta ativa");
         }
 
         account.setActive(false);
@@ -81,7 +81,7 @@ public class AccountServiceImpl implements AccountService {
     public AccountLookupResponse lookup(String accountNumber) {
         Account a = accounts.findByAccountNumber(accountNumber)
                 .filter(Account::isActive)
-                .orElseThrow(() -> ApiException.notFound("Conta nao encontrada"));
+                .orElseThrow(() -> ApiException.notFound("Conta não encontrada"));
         return AccountMapper.toLookupResponse(a, props.banking().bankName());
     }
 
@@ -90,7 +90,7 @@ public class AccountServiceImpl implements AccountService {
     public Account openAccount(User owner, AccountType type, String currency) {
         String code = currency.trim().toUpperCase();
         if (!rates.existsByCurrencyCode(code)) {
-            throw ApiException.badRequest("Moeda nao suportada: " + code);
+            throw ApiException.badRequest("Moeda não suportada: " + code);
         }
         return accounts.save(Account.builder()
                 .owner(owner)
@@ -104,7 +104,7 @@ public class AccountServiceImpl implements AccountService {
     @Transactional(readOnly = true)
     public Account getOwned(Long userId, Long accountId) {
         return accounts.findByIdAndOwnerId(accountId, userId)
-                .orElseThrow(() -> ApiException.notFound("Conta nao encontrada"));
+                .orElseThrow(() -> ApiException.notFound("Conta não encontrada"));
     }
 
     @Override
@@ -112,7 +112,7 @@ public class AccountServiceImpl implements AccountService {
     public Account getOwnedForUpdate(Long userId, Long accountId) {
         getOwned(userId, accountId);
         return accounts.lockById(accountId)
-                .orElseThrow(() -> ApiException.notFound("Conta nao encontrada"));
+                .orElseThrow(() -> ApiException.notFound("Conta não encontrada"));
     }
 
     private String generateNumber() {

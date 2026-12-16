@@ -127,13 +127,7 @@ public class TransferServiceImpl implements TransferService {
     @Override
     @Transactional(noRollbackFor = ApiException.class)
     public TransferResponse confirm(Long userId, Long transferId, String otp) {
-        Transfer t = find(userId, transferId);
-        requirePending(t);
-
-        if (t.getExpiresAt().isBefore(Instant.now())) {
-            t.setStatus(TransferStatus.EXPIRED);
-            throw ApiException.unprocessable("Transfer expired. Please start again.");
-        }
+        Transfer t = preparePendingTransfer(userId, transferId);
 
         otpService.validate(
                 t.getFromAccount().getOwner().getEmail(),
@@ -143,6 +137,58 @@ public class TransferServiceImpl implements TransferService {
                 true
         );
 
+        return executeTransfer(userId, t);
+    }
+
+    @Override
+    @Transactional(noRollbackFor = ApiException.class)
+    public TransferResponse confirmByBiometric(Long userId, Long transferId) {
+        Transfer t = preparePendingTransfer(userId, transferId);
+        return executeTransfer(userId, t);
+    }
+
+    @Override
+    @Transactional
+    public TransferResponse resendOtp(Long userId, Long transferId) {
+        Transfer t = find(userId, transferId);
+        requirePending(t);
+        t.setExpiresAt(Instant.now().plus(props.otp().expirationMinutes(), ChronoUnit.MINUTES));
+        String code = otpService.generate(
+                t.getFromAccount().getOwner().getEmail(),
+                OtpPurpose.TRANSFER,
+                userId,
+                t.getId()
+        );
+        return mapper.toResponse(t, props.otp().exposeInResponse() ? code : null);
+    }
+
+    @Override
+    @Transactional
+    public TransferResponse cancel(Long userId, Long transferId) {
+        Transfer t = find(userId, transferId);
+        requirePending(t);
+        t.setStatus(TransferStatus.CANCELLED);
+        return mapper.toResponse(t);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TransferResponse get(Long userId, Long transferId) {
+        return mapper.toResponse(find(userId, transferId));
+    }
+
+    private Transfer preparePendingTransfer(Long userId, Long transferId) {
+        Transfer t = find(userId, transferId);
+        requirePending(t);
+
+        if (t.getExpiresAt().isBefore(Instant.now())) {
+            t.setStatus(TransferStatus.EXPIRED);
+            throw ApiException.unprocessable("Transfer expired. Please start again.");
+        }
+        return t;
+    }
+
+    private TransferResponse executeTransfer(Long userId, Transfer t) {
         Account dest = null;
         if (!t.isExternalBank()) {
             dest = accounts.findByAccountNumber(t.getToAccountNumber())
@@ -231,36 +277,6 @@ public class TransferServiceImpl implements TransferService {
         );
 
         return mapper.toResponse(t);
-    }
-
-    @Override
-    @Transactional
-    public TransferResponse resendOtp(Long userId, Long transferId) {
-        Transfer t = find(userId, transferId);
-        requirePending(t);
-        t.setExpiresAt(Instant.now().plus(props.otp().expirationMinutes(), ChronoUnit.MINUTES));
-        String code = otpService.generate(
-                t.getFromAccount().getOwner().getEmail(),
-                OtpPurpose.TRANSFER,
-                userId,
-                t.getId()
-        );
-        return mapper.toResponse(t, props.otp().exposeInResponse() ? code : null);
-    }
-
-    @Override
-    @Transactional
-    public TransferResponse cancel(Long userId, Long transferId) {
-        Transfer t = find(userId, transferId);
-        requirePending(t);
-        t.setStatus(TransferStatus.CANCELLED);
-        return mapper.toResponse(t);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public TransferResponse get(Long userId, Long transferId) {
-        return mapper.toResponse(find(userId, transferId));
     }
 
     private Transfer find(Long userId, Long id) {

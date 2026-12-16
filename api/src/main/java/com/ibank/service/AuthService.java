@@ -13,6 +13,9 @@ public interface AuthService {
 
     AuthResponse refresh(RefreshRequest request);
 
+    /** Emite uma nova sessão (tokens) para o usuário autenticado via biometria. */
+    AuthResponse issueSession(Long userId);
+
     OtpDispatchResponse forgotPassword(ForgotPasswordRequest request);
 
     MessageResponse verifyOtp(VerifyOtpRequest request);

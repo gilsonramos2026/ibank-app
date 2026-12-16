@@ -1,12 +1,10 @@
-package com.ibank.controller;
+package com.ibank.web;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Map;
-
-import com.ibank.web.IntegrationTestBase;
 import org.junit.jupiter.api.Test;
 
 class BeneficiaryControllerTest extends IntegrationTestBase {
@@ -18,7 +16,7 @@ class BeneficiaryControllerTest extends IntegrationTestBase {
     );
 
     @Test
-    void crud_flow() throws Exception {
+    void fluxoCrud_deveCriarConsultarAtualizarEExcluir() throws Exception {
         String token = registerUser();
 
         long id = ((Number) read(
@@ -44,7 +42,7 @@ class BeneficiaryControllerTest extends IntegrationTestBase {
     }
 
     @Test
-    void isolatedBetweenUsers_andRequiresLogin() throws Exception {
+    void isolamentoEntreUsuarios_eExigeAutenticacao() throws Exception {
         String alice = registerUser();
         String mallory = registerUser();
 

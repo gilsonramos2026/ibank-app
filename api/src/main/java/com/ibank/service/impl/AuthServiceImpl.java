@@ -61,7 +61,7 @@ public class AuthServiceImpl implements AuthService {
     public AuthResponse register(RegisterRequest req) {
         String email = req.email().trim().toLowerCase(Locale.ROOT);
         if (users.existsByEmailIgnoreCase(email)) {
-            throw ApiException.conflict("Email already registered");
+            throw ApiException.conflict("E-mail já cadastrado");
         }
 
         User newUser = authMapper.toUser(req, passwordEncoder.encode(req.password()));
@@ -81,7 +81,7 @@ public class AuthServiceImpl implements AuthService {
                     props.banking().welcomeBonus(),
                     TransactionType.DEPOSIT,
                     TransactionCategory.OTHER,
-                    "Welcome bonus",
+                    "Bônus de boas-vindas",
                     props.banking().bankName(),
                     null
             );
@@ -89,8 +89,8 @@ public class AuthServiceImpl implements AuthService {
 
         messages.notifyUser(
                 user.getId(),
-                "Welcome to iBank",
-                "Your account is ready. Explore transfers, exchange, savings and more from the home screen."
+                "Bem-vindo ao iBank",
+                "Sua conta está pronta. Explore transferências, câmbio, poupança e muito mais na tela inicial."
         );
 
         return tokens(user);
@@ -100,14 +100,14 @@ public class AuthServiceImpl implements AuthService {
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest req) {
         User user = users.findByEmailIgnoreCase(req.email().trim())
-                .orElseThrow(() -> ApiException.unauthorized("Invalid email or password"));
+                .orElseThrow(() -> ApiException.unauthorized("E-mail ou senha inválidos"));
 
         if (!passwordEncoder.matches(req.password(), user.getPasswordHash())) {
-            throw ApiException.unauthorized("Invalid email or password");
+            throw ApiException.unauthorized("E-mail ou senha inválidos");
         }
 
         if (!user.isEnabled()) {
-            throw ApiException.forbidden("This account is disabled");
+            throw ApiException.forbidden("Esta conta está desativada");
         }
 
         return tokens(user);
@@ -119,17 +119,30 @@ public class AuthServiceImpl implements AuthService {
         try {
             Claims claims = jwtService.parse(req.refreshToken());
             if (!JwtService.TYPE_REFRESH.equals(claims.get("type", String.class))) {
-                throw ApiException.unauthorized("Invalid refresh token");
+                throw ApiException.unauthorized("Token de atualização inválido");
             }
 
             User user = users.findById(jwtService.toPrincipal(claims).id())
                     .filter(User::isEnabled)
-                    .orElseThrow(() -> ApiException.unauthorized("Invalid refresh token"));
+                    .orElseThrow(() -> ApiException.unauthorized("Token de atualização inválido"));
 
             return tokens(user);
         } catch (JwtException | IllegalArgumentException ex) {
-            throw ApiException.unauthorized("Invalid refresh token");
+            throw ApiException.unauthorized("Token de atualização inválido");
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AuthResponse issueSession(Long userId) {
+        User user = users.findById(userId)
+                .orElseThrow(() -> ApiException.unauthorized("Usuário não encontrado"));
+
+        if (!user.isEnabled()) {
+            throw ApiException.forbidden("Esta conta está desativada");
+        }
+
+        return tokens(user);
     }
 
     @Override
@@ -149,7 +162,7 @@ public class AuthServiceImpl implements AuthService {
         Instant expires = Instant.now().plus(props.otp().expirationMinutes(), ChronoUnit.MINUTES);
 
         return authMapper.toOtpDispatchResponse(
-                "If the email is registered, a verification code was sent.",
+                "Se o e-mail estiver cadastrado, um código de verificação foi enviado.",
                 props.otp().exposeInResponse() ? code : null,
                 expires
         );
@@ -159,7 +172,7 @@ public class AuthServiceImpl implements AuthService {
     @Transactional(noRollbackFor = ApiException.class)
     public MessageResponse verifyOtp(VerifyOtpRequest req) {
         otpService.validate(req.email().trim(), OtpPurpose.PASSWORD_RESET, null, req.otp(), false);
-        return new MessageResponse("Code verified");
+        return new MessageResponse("Código verificado com sucesso");
     }
 
     @Override
@@ -167,10 +180,10 @@ public class AuthServiceImpl implements AuthService {
     public MessageResponse resetPassword(ResetPasswordRequest req) {
         otpService.validate(req.email().trim(), OtpPurpose.PASSWORD_RESET, null, req.otp(), true);
         User user = users.findByEmailIgnoreCase(req.email().trim())
-                .orElseThrow(() -> ApiException.badRequest("Invalid or expired verification code"));
+                .orElseThrow(() -> ApiException.badRequest("Código de verificação inválido ou expirado"));
 
         user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
-        return new MessageResponse("Password changed successfully");
+        return new MessageResponse("Senha alterada com sucesso");
     }
 
     private AuthResponse tokens(User user) {

@@ -11,6 +11,9 @@ public interface TransferService {
     /** Passo 2: confirma com o OTP e move o dinheiro. */
     TransferResponse confirm(Long userId, Long transferId, String otp);
 
+    /** Confirma a transferência pendente após validação biométrica (WebAuthn). */
+    TransferResponse confirmByBiometric(Long userId, Long transferId);
+
     TransferResponse resendOtp(Long userId, Long transferId);
 
     TransferResponse cancel(Long userId, Long transferId);

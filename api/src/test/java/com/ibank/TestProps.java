@@ -18,11 +18,18 @@ public final class TestProps {
                 new AppProperties.Banking(
                         "iBank",
                         "USD",
-                        new BigDecimal("500.00"),// bônus de boas-vindas
-                        new BigDecimal("2.50"),// taxa de transferência externa
-                        new BigDecimal("10000.00"),// limite de transferência
-                        new BigDecimal("2000.00"),// limite de saque
-                        new BigDecimal("0.01")// spread cambial (1%)
+                        new BigDecimal("500.00"),
+                        new BigDecimal("2.50"),
+                        new BigDecimal("10000.00"),
+                        new BigDecimal("10000.00"),
+                        new BigDecimal("2000.00"),
+                        new BigDecimal("0.01")
+                ),
+                new AppProperties.Webauthn(
+                        "localhost",
+                        "iBank",
+                        List.of("http://localhost:5173"),
+                        300L
                 ),
                 new AppProperties.Seed(false, false)
         );
