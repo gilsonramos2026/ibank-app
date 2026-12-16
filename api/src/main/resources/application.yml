@@ -57,3 +57,7 @@ app:
   seed:
     reference: true
     demo: true
+
+  webauthn:
+    rp-id: localhost
+    rp-name: iBank

@@ -6,6 +6,7 @@ import com.ibank.domain.enums.AccountType;
 import com.ibank.dto.account.request.CreateAccountRequest;
 import com.ibank.dto.account.response.AccountLookupResponse;
 import com.ibank.dto.account.response.AccountResponse;
+import com.ibank.dto.auth.response.AuthResponse;
 
 import java.util.List;
 
@@ -30,4 +31,5 @@ public interface AccountService {
 
     /** Retorna a conta ja bloqueada (SELECT ... FOR UPDATE) para alterar saldo. */
     Account getOwnedForUpdate(Long userId, Long accountId);
+
 }

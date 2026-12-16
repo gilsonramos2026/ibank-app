@@ -41,24 +41,15 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .headers(h -> h.frameOptions(f -> f.sameOrigin()))
+                .headers(h -> h.frameOptions(f -> f.sameOrigin())) // necessario para o H2 console
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/api/v1/auth/**",
-                                "/api/v1/branches/**",
-                                "/api/v1/exchange/rates",
-                                "/api/v1/interest-rates",
-                                "/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/h2-console/**",
-                                "/error"
-                        ).permitAll()
+                        .requestMatchers("/api/v1/auth/**", "/api/v1/branches/**", "/api/v1/exchange/rates",
+                                "/api/v1/interest-rates", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
+                                "/h2-console/**", "/error").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) ->
-                                writeError(res, HttpStatus.UNAUTHORIZED, "Authentication required",
-                                        req.getRequestURI()))
+                                writeError(res, HttpStatus.UNAUTHORIZED, "Authentication required", req.getRequestURI()))
                         .accessDeniedHandler((req, res, ex) ->
                                 writeError(res, HttpStatus.FORBIDDEN, "Access denied", req.getRequestURI())))
                 .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
@@ -87,6 +78,6 @@ public class SecurityConfig {
         res.setStatus(status.value());
         res.setContentType(MediaType.APPLICATION_JSON_VALUE);
         objectMapper.writeValue(res.getWriter(),
-                new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), message, path, List.of()));
+                new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), message, path, null));
     }
 }
