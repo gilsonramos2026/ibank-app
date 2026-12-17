@@ -34,8 +34,12 @@ public class DepositServiceImpl implements DepositService {
     @Override
     @Transactional
     public DepositResponse deposit(Long userId, DepositRequest req) {
+        if (req == null || req.amount() == null || req.amount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw ApiException.unprocessable("Informe um valor de depósito válido.");
+        }
+
         BigDecimal limit = props.banking().depositLimit();
-        if (req.amount().compareTo(limit) > 0) {
+        if (limit != null && req.amount().compareTo(limit) > 0) {
             throw ApiException.unprocessable(
                     "Limite de depósito excedido (máximo de " + limit + " por depósito)"
             );
