@@ -1,0 +1,48 @@
+# Sobe tudo: PostgreSQL + API (Spring Boot) + frontend (Nginx).
+#   cp .env.example .env   (e troque os segredos)
+#   docker compose up --build
+# Frontend: http://localhost:3000   |   Swagger: http://localhost:8080/swagger-ui.html
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ibank
+      POSTGRES_USER: ibank
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ibank}
+    volumes:
+      - ibank-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ibank -d ibank"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_URL: jdbc:postgresql://db:5432/ibank
+      DB_USER: ibank
+      DB_PASSWORD: ${DB_PASSWORD:-ibank}
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-key-to-something-very-long-and-random-123456}
+      # biometria (WebAuthn): rp-id = dominio SEM porta; origem = esquema + dominio + porta do FRONTEND
+      APP_WEBAUTHN_RPID: ${WEBAUTHN_RP_ID:-localhost}
+      APP_WEBAUTHN_ALLOWEDORIGINS: ${WEBAUTHN_ORIGIN:-http://localhost:3000}
+      # em producao: false (nao ha SMS/e-mail real; devOtp so serve para desenvolvimento)
+      APP_OTP_EXPOSEINRESPONSE: ${OTP_EXPOSE:-true}
+      APP_SEED_DEMO: ${SEED_DEMO:-true}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  ibank-data:
