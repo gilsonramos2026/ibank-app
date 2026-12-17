@@ -1,35 +1,34 @@
+import type { Savings as SavingsDto } from '../../types';
+import { Alert, Button, Modal } from '../../components/ui';
 import { formatDate } from '../../lib/format';
-import type { Savings } from '../../types/savingsStatus';
-import { Alert, Button, Modal } from '../ui';
 
 interface CloseSavingsModalProps {
-  saving: Savings | null;
-  isSubmitting: boolean;
+  saving: SavingsDto | null;
+  submitting: boolean;
   onClose: () => void;
   onConfirm: (id: number) => void;
 }
 
 export function CloseSavingsModal({
-  saving,
-  isSubmitting,
+  saving: closing,
+  submitting,
   onClose,
   onConfirm,
 }: CloseSavingsModalProps) {
-  const isEarly = saving ? new Date(saving.maturityDate) > new Date() : false;
-
   return (
-    <Modal open={!!saving} onClose={onClose} title="Resgatar aplicação">
-      {saving && (
+    <Modal open={!!closing} onClose={onClose} title="Resgatar aplicação">
+      {closing && (
         <div className="space-y-4">
-          {isEarly ? (
+          {new Date(closing.maturityDate) > new Date() ? (
             <Alert kind="info">
-              Resgatar antes do vencimento ({formatDate(saving.maturityDate)}) paga apenas uma taxa
-              reduzida de juros.
+              Resgatar antes do vencimento ({formatDate(closing.maturityDate)}) paga apenas uma taxa reduzida de juros.
             </Alert>
           ) : (
-            <Alert kind="success">Aplicação vencida: você recebe o rendimento completo.</Alert>
+            <Alert kind="success">
+              Aplicação vencida: você recebe o rendimento completo.
+            </Alert>
           )}
-          <Button full loading={isSubmitting} onClick={() => onConfirm(saving.id)}>
+          <Button full loading={submitting} onClick={() => onConfirm(closing.id)}>
             Confirmar resgate
           </Button>
         </div>

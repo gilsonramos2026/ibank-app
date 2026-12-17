@@ -1,12 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { ratesApi } from '../api';
-import type { Rate } from '../types/exchange';
+import { exchangeApi } from '../services/exchange';
 
-export function useRates() {
-  return useQuery<Rate[]>({
-    queryKey: ['rates'],
-    queryFn: ratesApi.list,
-    refetchInterval: 30_000,
-    refetchOnWindowFocus: true,
-  });
-}
+export const useRates = () => useQuery({ queryKey: ['rates'], queryFn: exchangeApi.rates, staleTime: 5 * 60_000 });

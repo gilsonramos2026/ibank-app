@@ -1,67 +1,37 @@
 import type { ReactNode } from 'react';
 import { Landmark, ShieldCheck, Zap } from 'lucide-react';
 
-interface AuthShellProps {
-  title: string;
-  subtitle?: string;
-  children: ReactNode;
-}
-
-/** Moldura das telas públicas (login, cadastro, recuperar senha). */
-export function AuthShell({ title, subtitle, children }: AuthShellProps) {
+/** Moldura das telas publicas (login, cadastro, recuperar senha). */
+export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-slate-50 text-slate-900">
-      {/* Painel esquerdo */}
-      <aside className="hidden lg:flex flex-col justify-between p-12 bg-slate-950 text-white">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
-            <Landmark className="h-5 w-5" />
-          </div>
-          <span className="text-xl font-bold tracking-tight">iBank</span>
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-700 to-brand-950 p-12 text-white lg:flex">
+        <div className="absolute -right-24 top-1/3 size-96 rounded-full bg-white/5" />
+        <div className="absolute -bottom-32 -left-20 size-96 rounded-full bg-accent-500/20" />
+        <div className="relative flex items-center gap-2">
+          <Landmark className="size-8" />
+          <span className="text-3xl font-extrabold">iBank</span>
         </div>
-
-        <div className="space-y-6 max-w-md">
-          <h1 className="text-3xl font-bold leading-tight">
-            Seu banco e sua carteira digital em um só lugar.
-          </h1>
-
-          <ul className="space-y-4 text-sm text-slate-300">
-            <li className="flex items-center gap-3">
-              <Zap className="h-4 w-4 text-indigo-400 shrink-0" />
-              <span>Transferências, câmbio e pagamentos em segundos</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <ShieldCheck className="h-4 w-4 text-indigo-400 shrink-0" />
-              <span>Confirmação por código (OTP) em cada operação</span>
-            </li>
+        <div className="relative max-w-md">
+          <h2 className="text-4xl font-extrabold leading-tight">Seu banco e sua carteira digital em um só lugar.</h2>
+          <ul className="mt-8 space-y-4 text-brand-100">
+            <li className="flex items-center gap-3"><Zap className="size-5 text-accent-400" /> Transferências, câmbio e pagamentos em segundos</li>
+            <li className="flex items-center gap-3"><ShieldCheck className="size-5 text-accent-400" /> Confirmação por código (OTP) em cada operação</li>
           </ul>
         </div>
-
-        <p className="text-xs text-slate-500">
-          Projeto de demonstração · dados fictícios
-        </p>
-      </aside>
-
-      {/* Área do formulário */}
-      <main className="flex flex-col justify-center items-center p-6 sm:p-10">
-        <div className="w-full max-w-md space-y-6">
-          <div className="flex lg:hidden items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Landmark className="h-4 w-4" />
-            </div>
-            <span className="text-lg font-bold tracking-tight">iBank</span>
+        <p className="relative text-sm text-brand-200">Projeto de demonstração · dados fictícios</p>
+      </div>
+      <div className="flex items-center justify-center bg-slate-50 px-4 py-10">
+        <div className="w-full max-w-md">
+          <div className="mb-8 flex items-center gap-2 text-brand-800 lg:hidden">
+            <Landmark className="size-7" />
+            <span className="text-2xl font-extrabold">iBank</span>
           </div>
-
-          <div className="space-y-1.5">
-            <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-            {subtitle && (
-              <p className="text-sm text-slate-500">{subtitle}</p>
-            )}
-          </div>
-
-          {children}
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">{title}</h1>
+          {subtitle && <p className="mt-2 text-slate-500">{subtitle}</p>}
+          <div className="mt-8">{children}</div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

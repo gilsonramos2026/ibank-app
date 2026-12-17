@@ -1,75 +1,47 @@
-import { categoryLabel, txTypeLabel } from '../../lib';
-import { formatDateTime, formatMoney } from '../../lib/format';
+import type { Transaction } from '../../types';
 import { Amount, DetailRow, Modal } from '../ui';
-
-type TxTypeKey = keyof typeof txTypeLabel;
-type CategoryKey = keyof typeof categoryLabel;
-
-export interface TransactionDetailData {
-  id: number | string;
-  type: TxTypeKey | string;
-  category: CategoryKey | string;
-  amount: number;
-  fee: number;
-  currency: string;
-  description?: string | null;
-  counterpartName?: string | null;
-  counterpartAccount?: string | null;
-  balanceAfter?: number | null;
-  createdAt: string;
-  reference: string;
-}
+import { formatDateTime, formatMoney } from '../../lib/format';
+import { categoryLabel, txTypeLabel } from '../../lib/labels';
 
 interface TransactionDetailModalProps {
-  transaction: TransactionDetailData | null;
+  detail: Transaction | null;
   onClose: () => void;
 }
 
-export function TransactionDetailModal({
-  transaction,
-  onClose,
-}: TransactionDetailModalProps) {
-  const typeText = transaction
-    ? (txTypeLabel[transaction.type as TxTypeKey] ?? String(transaction.type))
-    : '';
-  const categoryText = transaction
-    ? (categoryLabel[transaction.category as CategoryKey] ?? String(transaction.category))
-    : '';
-
+export function TransactionDetailModal({ detail, onClose }: TransactionDetailModalProps) {
   return (
-    <Modal open={Boolean(transaction)} onClose={onClose} title="Detalhes da transação">
-      {transaction && (
-        <div className="space-y-3 text-sm">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <p className="font-semibold text-slate-900">{typeText}</p>
-              <p className="text-xs text-slate-500">{categoryText}</p>
-            </div>
-            <Amount value={transaction.amount} currency={transaction.currency} />
-          </div>
-
-          {transaction.description && (
-            <DetailRow label="Descrição">{transaction.description}</DetailRow>
+    <Modal open={!!detail} onClose={onClose} title="Detalhes da transação">
+      {detail && (
+        <dl className="divide-y divide-slate-100">
+          <DetailRow label="Valor">
+            <Amount
+              value={detail.amount}
+              currency={detail.currency}
+              direction={detail.direction}
+            />
+          </DetailRow>
+          <DetailRow label="Tipo">{txTypeLabel[detail.type]}</DetailRow>
+          <DetailRow label="Categoria">{categoryLabel[detail.category]}</DetailRow>
+          {detail.description && <DetailRow label="Descrição">{detail.description}</DetailRow>}
+          {detail.counterpartName && (
+            <DetailRow label="Contraparte">{detail.counterpartName}</DetailRow>
           )}
-          {transaction.counterpartName && (
-            <DetailRow label="Contraparte">{transaction.counterpartName}</DetailRow>
+          {detail.counterpartAccount && (
+            <DetailRow label="Conta">{detail.counterpartAccount}</DetailRow>
           )}
-          {transaction.counterpartAccount && (
-            <DetailRow label="Conta contraparte">{transaction.counterpartAccount}</DetailRow>
+          {detail.fee > 0 && (
+            <DetailRow label="Taxa">{formatMoney(detail.fee, detail.currency)}</DetailRow>
           )}
-          {transaction.fee > 0 && (
-            <DetailRow label="Tarifa">
-              {formatMoney(transaction.fee, transaction.currency)}
-            </DetailRow>
-          )}
-          {transaction.balanceAfter != null && (
+          {detail.balanceAfter != null && (
             <DetailRow label="Saldo após">
-              {formatMoney(transaction.balanceAfter, transaction.currency)}
+              {formatMoney(detail.balanceAfter, detail.currency)}
             </DetailRow>
           )}
-          <DetailRow label="Data">{formatDateTime(transaction.createdAt)}</DetailRow>
-          <DetailRow label="Referência">{transaction.reference}</DetailRow>
-        </div>
+          <DetailRow label="Data">{formatDateTime(detail.createdAt)}</DetailRow>
+          <DetailRow label="Referência">
+            <span className="font-mono text-xs">{detail.reference}</span>
+          </DetailRow>
+        </dl>
       )}
     </Modal>
   );

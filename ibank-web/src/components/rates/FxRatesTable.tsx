@@ -1,7 +1,7 @@
-import { formatNumber } from '../../lib/format';
 import { Card } from '../ui';
+import { formatNumber } from '../../lib/format';
 
-export interface FxRate {
+export interface ExchangeRate {
   currencyCode: string;
   currencyName: string;
   flag: string;
@@ -11,7 +11,7 @@ export interface FxRate {
 }
 
 interface FxRatesTableProps {
-  rates?: FxRate[];
+  rates?: ExchangeRate[];
 }
 
 export function FxRatesTable({ rates }: FxRatesTableProps) {
@@ -32,14 +32,11 @@ export function FxRatesTable({ rates }: FxRatesTableProps) {
             <tr key={r.currencyCode}>
               <td className="px-4 py-3">
                 <span className="mr-2 text-lg">{r.flag}</span>
-                <strong>{r.currencyCode}</strong>{' '}
-                <span className="text-slate-500">{r.currencyName}</span>
+                <strong>{r.currencyCode}</strong> <span className="text-slate-500">{r.currencyName}</span>
               </td>
               <td className="px-4 py-3 text-right tabular-nums">{formatNumber(r.buy, 4)}</td>
               <td className="px-4 py-3 text-right tabular-nums">{formatNumber(r.sell, 4)}</td>
-              <td className="px-4 py-3 text-right tabular-nums text-slate-500">
-                {formatNumber(r.usdRate, 4)}
-              </td>
+              <td className="px-4 py-3 text-right tabular-nums text-slate-500">{formatNumber(r.usdRate, 4)}</td>
             </tr>
           ))}
         </tbody>

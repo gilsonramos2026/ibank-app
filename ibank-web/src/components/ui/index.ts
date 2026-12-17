@@ -1,4 +1,7 @@
 export { Button } from './Button';
-export { Input, Select, Checkbox } from './FormFields';
-export { Spinner, PageLoading, EmptyState, Alert, Badge, Modal } from './Feedback';
-export { Card, PageHeader, Tabs, Amount, DetailRow } from './Display';
+export { Checkbox, Input, Select } from './Fields';
+export { Alert, Badge, EmptyState, PageLoading, Spinner } from './Feedback';
+export { Card, DetailRow, PageHeader } from './Surface';
+export { Tabs } from './Navigation';
+export { Amount } from './Display';
+export { Modal } from './Modal';

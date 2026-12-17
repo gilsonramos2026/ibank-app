@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { LocateFixed } from 'lucide-react';
-import { BranchFilters } from '../components/branches/BranchFilters';
-import { BranchList } from '../components/branches/BranchList';
-import { Alert, Button, PageHeader } from '../components/ui';
+import { LocateFixed, MapPin } from 'lucide-react';
+import type { BranchType } from '../types';
+import { branchesApi } from '../services/dashboard';
+import { Alert, Button, EmptyState, PageHeader, PageLoading } from '../components/ui';
+import { BranchCard, BranchesFilters } from '../components/branches';
+import { errorMessage } from '../api';
 import { distanceKm } from '../lib/format';
-import type { BranchType } from '../types/branch';
-import { branchesApi } from '../api/branches';
 
 export default function Branches() {
   const [q, setQ] = useState('');
@@ -22,10 +22,7 @@ export default function Branches() {
 
   // ordena por distancia quando o usuario permite a localizacao
   const list = useMemo(() => {
-    const items = (data ?? []).map((b) => ({
-      ...b,
-      km: pos ? distanceKm(pos.lat, pos.lng, b.latitude, b.longitude) : null,
-    }));
+    const items = (data ?? []).map((b) => ({ ...b, km: pos ? distanceKm(pos.lat, pos.lng, b.latitude, b.longitude) : null }));
     return pos ? items.sort((a, b) => (a.km ?? 0) - (b.km ?? 0)) : items;
   }, [data, pos]);
 
@@ -49,13 +46,25 @@ export default function Branches() {
           </Button>
         }
       />
-      <BranchFilters q={q} onQChange={setQ} type={type} onTypeChange={setType} />
+      <BranchesFilters query={q} type={type} onQueryChange={setQ} onTypeChange={setType} />
       {geoError && (
         <Alert kind="error" className="mb-4">
           {geoError}
         </Alert>
       )}
-      <BranchList items={list} isLoading={isLoading} error={error} />
+      {isLoading ? (
+        <PageLoading />
+      ) : error ? (
+        <Alert kind="error">{errorMessage(error)}</Alert>
+      ) : !list.length ? (
+        <EmptyState icon={<MapPin />} title="Nada encontrado" text="Tente outra busca." />
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {list.map((b) => (
+            <BranchCard key={b.id} branch={b} />
+          ))}
+        </div>
+      )}
     </>
   );
 }
