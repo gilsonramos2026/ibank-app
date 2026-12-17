@@ -1,6 +1,6 @@
 import { Lock, Wifi } from 'lucide-react';
-import type { Card } from '../../types/card';
 import { formatMoney } from '../../lib/format';
+import type { Card } from '../../types';
 
 interface BankCardHeaderProps {
   card: Card;
