@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { errorMessage } from '../api/client';
-import { WithdrawalCodeCard } from '../components/withdraw/WithdrawalCodeCard';
-import { WithdrawalForm } from '../components/withdraw/WithdrawalForm';
-import { WithdrawalHistory } from '../components/withdraw/WithdrawalHistory';
+import {
+  WithdrawCodeCard,
+  WithdrawFormCard,
+  WithdrawHistory,
+} from '../components/withdraw';
+import { useActiveAccounts, useRefreshMoney } from '../hooks/useAccounts';
+import type { Withdrawal, WithdrawalMethod } from '../types';
+import { branchesApi } from '../services/dashboard';
+import { withdrawalsApi } from '../services/payments';
+import { errorMessage } from '../api';
 import { PageHeader } from '../components/ui';
-import { useActiveAccounts, useRefreshMoney } from '../hooks';
-import type { Withdrawal, WithdrawalMethod } from '../types/branch';
-import { branchesApi, withdrawalsApi } from '../api/branches';
 
 export default function Withdraw() {
   const { accounts } = useActiveAccounts();
@@ -58,45 +61,44 @@ export default function Withdraw() {
     onError: (e) => setError(errorMessage(e)),
   });
 
-  function handleMethodChange(nextMethod: WithdrawalMethod) {
-    setMethod(nextMethod);
-    setBranchId(0);
-  }
-
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader
-        title="Saque"
-        subtitle="Gere um código e retire dinheiro em um caixa ou agência."
-      />
+      <PageHeader title="Saque" subtitle="Gere um código e retire dinheiro em um caixa ou agência." />
+
       {created ? (
-        <WithdrawalCodeCard
+        <WithdrawCodeCard
           withdrawal={created}
-          isCancelling={cancel.isPending}
-          onNewWithdrawal={() => setCreated(null)}
+          cancelling={cancel.isPending}
+          onNewWithdraw={() => setCreated(null)}
           onCancel={(id) => cancel.mutate(id)}
         />
       ) : (
-        <WithdrawalForm
-          accounts={accounts}
-          selectedAccountId={account?.id ?? 0}
-          onAccountChange={setAccountId}
+        <WithdrawFormCard
           method={method}
-          onMethodChange={handleMethodChange}
           amount={amount}
-          onAmountChange={setAmount}
+          accountId={accountId}
           branchId={branchId}
-          onBranchChange={setBranchId}
+          accounts={accounts}
+          selectedAccount={account}
           places={places}
           error={error}
-          isSubmitting={create.isPending}
-          onSubmit={() => {
+          submitting={create.isPending}
+          onMethodChange={(m) => {
+            setMethod(m);
+            setBranchId(0);
+          }}
+          onAmountChange={setAmount}
+          onAccountChange={setAccountId}
+          onBranchChange={setBranchId}
+          onSubmit={(e) => {
+            e.preventDefault();
             setError('');
             create.mutate();
           }}
         />
       )}
-      <WithdrawalHistory items={history} onCancel={(id) => cancel.mutate(id)} />
+
+      <WithdrawHistory history={history} onCancel={(id) => cancel.mutate(id)} />
     </div>
   );
 }

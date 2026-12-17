@@ -1,25 +1,24 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { errorMessage } from '../../api/client';
 import { Alert, Button, Card, Input } from '../ui';
-import { userApi } from '../../api';
-
-type Feedback = { kind: 'error' | 'success'; text: string } | null;
+import type { Feedback } from './settings.types';
+import { userApi } from '../../services/auth';
+import { errorMessage } from '../../api';
 
 export function PasswordCard() {
   const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
-  const [feedback, setFeedback] = useState<Feedback>(null);
+  const [pwFb, setPwFb] = useState<Feedback>(null);
 
   const changePw = useMutation({
     mutationFn: () => userApi.changePassword(pw.current, pw.next),
     onSuccess: () => {
       setPw({ current: '', next: '', confirm: '' });
-      setFeedback({ kind: 'success', text: 'Senha alterada com sucesso.' });
+      setPwFb({ kind: 'success', text: 'Senha alterada com sucesso.' });
     },
-    onError: (e) => setFeedback({ kind: 'error', text: errorMessage(e) }),
+    onError: (e) => setPwFb({ kind: 'error', text: errorMessage(e) }),
   });
 
-  const pwOk = Boolean(pw.current && pw.next.length >= 8 && pw.next === pw.confirm);
+  const pwOk = pw.current && pw.next.length >= 8 && pw.next === pw.confirm;
 
   return (
     <Card>
@@ -28,12 +27,11 @@ export function PasswordCard() {
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          setFeedback(null);
+          setPwFb(null);
           changePw.mutate();
         }}
       >
-        {feedback && <Alert kind={feedback.kind}>{feedback.text}</Alert>}
-
+        {pwFb && <Alert kind={pwFb.kind}>{pwFb.text}</Alert>}
         <Input
           label="Senha atual"
           type="password"
@@ -57,7 +55,6 @@ export function PasswordCard() {
           onChange={(e) => setPw({ ...pw, confirm: e.target.value })}
           error={pw.confirm && pw.confirm !== pw.next ? 'As senhas não conferem.' : undefined}
         />
-
         <Button type="submit" loading={changePw.isPending} disabled={!pwOk}>
           Alterar senha
         </Button>

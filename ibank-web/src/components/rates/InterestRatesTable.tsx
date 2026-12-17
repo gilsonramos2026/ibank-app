@@ -1,10 +1,16 @@
-import { termLabel } from '../../lib';
-import { formatMoney, formatNumber } from '../../lib/format';
-import type { InterestRate } from '../../types/savingsStatus';
 import { Card } from '../ui';
+import { formatMoney, formatNumber } from '../../lib/format';
+import { termLabel } from '../../lib/labels';
+
+export interface SavingsRate {
+  id: number | string;
+  termMonths: number;
+  annualRate: number;
+  minAmount: number;
+}
 
 interface InterestRatesTableProps {
-  rates?: InterestRate[];
+  rates?: SavingsRate[];
 }
 
 export function InterestRatesTable({ rates }: InterestRatesTableProps) {
@@ -26,9 +32,7 @@ export function InterestRatesTable({ rates }: InterestRatesTableProps) {
               <td className="px-4 py-3 text-right font-bold text-emerald-600 tabular-nums">
                 {formatNumber(r.annualRate)}%
               </td>
-              <td className="px-4 py-3 text-right tabular-nums">
-                {formatMoney(r.minAmount, 'USD')}
-              </td>
+              <td className="px-4 py-3 text-right tabular-nums">{formatMoney(r.minAmount, 'USD')}</td>
             </tr>
           ))}
         </tbody>

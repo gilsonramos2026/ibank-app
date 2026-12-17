@@ -1,30 +1,18 @@
-import type { ChangeEvent, FormEvent } from 'react';
-import { formatMoney, initials } from '../../lib/format';
-import type { Beneficiary } from '../../types';
+import type { FormEvent } from 'react';
 import { Alert, Button, Card, Checkbox, Input, PageHeader, Select, Tabs } from '../ui';
+import { formatMoney, initials } from '../../lib/format';
+import type { Mode } from './transfer.types';
+import type { Account, Beneficiary } from '../../types';
 
-type Mode = 'ibank' | 'external';
-
-interface AccountOption {
-  id: number;
-  accountNumber: string;
-  balance: number;
+interface AccountLookupResult {
+  ownerName: string;
   currency: string;
-}
-
-interface LookupState {
-  isError: boolean;
-  data?: {
-    ownerName: string;
-    currency: string;
-  };
 }
 
 interface TransferFormStepProps {
   beneficiaries?: Beneficiary[];
-  accounts: AccountOption[];
-  fromId: number;
-  from?: AccountOption;
+  accounts: Account[];
+  fromAccount?: Account;
   mode: Mode;
   toNumber: string;
   bankName: string;
@@ -33,12 +21,13 @@ interface TransferFormStepProps {
   note: string;
   save: boolean;
   error: string;
-  lookupEnabled: boolean;
-  lookup: LookupState;
-  formValid: boolean;
   submitting: boolean;
-  onSelectBeneficiary: (b: Beneficiary) => void;
-  onFromIdChange: (id: number) => void;
+  formValid: boolean;
+  lookupEnabled: boolean;
+  lookupError: boolean;
+  lookupData?: AccountLookupResult;
+  onSelectBeneficiary: (beneficiary: Beneficiary) => void;
+  onFromAccountChange: (accountId: number) => void;
   onModeChange: (mode: Mode) => void;
   onToNumberChange: (value: string) => void;
   onBankNameChange: (value: string) => void;
@@ -46,14 +35,13 @@ interface TransferFormStepProps {
   onAmountChange: (value: string) => void;
   onNoteChange: (value: string) => void;
   onSaveChange: (checked: boolean) => void;
-  onSubmit: () => void;
+  onSubmit: (e: FormEvent) => void;
 }
 
 export function TransferFormStep({
   beneficiaries,
   accounts,
-  fromId,
-  from,
+  fromAccount: from,
   mode,
   toNumber,
   bankName,
@@ -62,12 +50,13 @@ export function TransferFormStep({
   note,
   save,
   error,
-  lookupEnabled,
-  lookup,
-  formValid,
   submitting,
+  formValid,
+  lookupEnabled,
+  lookupError,
+  lookupData,
   onSelectBeneficiary,
-  onFromIdChange,
+  onFromAccountChange,
   onModeChange,
   onToNumberChange,
   onBankNameChange,
@@ -79,10 +68,7 @@ export function TransferFormStep({
 }: TransferFormStepProps) {
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader
-        title="Transferir"
-        subtitle="Para contas iBank (sem taxa) ou outros bancos."
-      />
+      <PageHeader title="Transferir" subtitle="Para contas iBank (sem taxa) ou outros bancos." />
 
       {!!beneficiaries?.length && (
         <section className="mb-6">
@@ -106,21 +92,12 @@ export function TransferFormStep({
       )}
 
       <Card>
-        <form
-          className="space-y-4"
-          onSubmit={(e: FormEvent<HTMLFormElement>) => {
-            e.preventDefault();
-            onSubmit();
-          }}
-        >
+        <form className="space-y-4" onSubmit={onSubmit}>
           {error && <Alert kind="error">{error}</Alert>}
-
           <Select
             label="Debitar da conta"
-            value={from?.id ?? fromId}
-            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-              onFromIdChange(Number(e.target.value))
-            }
+            value={from?.id ?? ''}
+            onChange={(e) => onFromAccountChange(Number(e.target.value))}
           >
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
@@ -142,70 +119,49 @@ export function TransferFormStep({
             label="Número da conta"
             inputMode="numeric"
             value={toNumber}
-            onChange={(e: ChangeEvent<HTMLInputElement>) =>
-              onToNumberChange(e.target.value.replace(/\D/g, ''))
-            }
-            error={
-              mode === 'ibank' && lookupEnabled && lookup.isError
-                ? 'Conta não encontrada'
-                : undefined
-            }
+            onChange={(e) => onToNumberChange(e.target.value.replace(/\D/g, ''))}
+            error={mode === 'ibank' && lookupEnabled && lookupError ? 'Conta não encontrada' : undefined}
             hint={
-              mode === 'ibank' && lookup.data ? (
+              mode === 'ibank' && lookupData ? (
                 <span className="text-emerald-600">
-                  ✓ {lookup.data.ownerName} ({lookup.data.currency})
+                  ✓ {lookupData.ownerName} ({lookupData.currency})
                 </span>
               ) : undefined
             }
           />
-
           {mode === 'external' && (
             <>
               <Input
                 label="Banco"
                 value={bankName}
-                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                  onBankNameChange(e.target.value)
-                }
+                onChange={(e) => onBankNameChange(e.target.value)}
               />
               <Input
                 label="Nome do favorecido"
                 value={recipientName}
-                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                  onRecipientNameChange(e.target.value)
-                }
+                onChange={(e) => onRecipientNameChange(e.target.value)}
               />
             </>
           )}
-
           <Input
             label={`Valor${from ? ` (${from.currency})` : ''}`}
             type="number"
             step="0.01"
             min="0.01"
             value={amount}
-            onChange={(e: ChangeEvent<HTMLInputElement>) =>
-              onAmountChange(e.target.value)
-            }
+            onChange={(e) => onAmountChange(e.target.value)}
           />
-
           <Input
             label="Mensagem (opcional)"
             maxLength={140}
             value={note}
-            onChange={(e: ChangeEvent<HTMLInputElement>) =>
-              onNoteChange(e.target.value)
-            }
+            onChange={(e) => onNoteChange(e.target.value)}
           />
-
           <Checkbox
             label="Salvar nos favorecidos"
             checked={save}
-            onChange={(e: ChangeEvent<HTMLInputElement>) =>
-              onSaveChange(e.target.checked)
-            }
+            onChange={(e) => onSaveChange(e.target.checked)}
           />
-
           <Button type="submit" full loading={submitting} disabled={!formValid}>
             Continuar
           </Button>

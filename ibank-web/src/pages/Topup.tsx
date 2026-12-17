@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useActiveAccounts, useRefreshMoney } from '../hooks';
-import { topupApi } from '../api/bills';
+import { TopupForm, TopupReceipt } from '../components/topup';
+import { useActiveAccounts, useRefreshMoney } from '../hooks/useAccounts';
+import { topupApi } from '../services/payments';
 import type { TopupResult } from '../types';
-import { errorMessage } from '../api/client';
-import { TopupReceiptView } from '../components/topup/TopupReceiptView';
+import { errorMessage } from '../api';
 import { PageHeader } from '../components/ui';
-import { TopupFormCard } from '../components/topup/TopupFormCard';
 
 export default function Topup() {
   const { accounts } = useActiveAccounts();
@@ -30,7 +29,7 @@ export default function Topup() {
   const topup = useMutation({
     mutationFn: () =>
       topupApi.topup({
-        accountId: account!.id,
+        accountId: account.id,
         phoneNumber: phone,
         carrier: carrierCode,
         amount: Number(amount),
@@ -45,7 +44,7 @@ export default function Topup() {
 
   if (result) {
     return (
-      <TopupReceiptView
+      <TopupReceipt
         result={result}
         onNewTopup={() => {
           setResult(null);
@@ -57,18 +56,14 @@ export default function Topup() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader
-        title="Recarga de celular"
-        subtitle="Crédito instantâneo para qualquer operadora."
-      />
-
-      <TopupFormCard
+      <PageHeader title="Recarga de celular" subtitle="Crédito instantâneo para qualquer operadora." />
+      <TopupForm
         carriers={carriers}
         carrierCode={carrierCode}
         phone={phone}
         amount={amount}
         accounts={accounts}
-        selectedAccountId={account?.id}
+        selectedAccount={account}
         error={error}
         loading={topup.isPending}
         onCarrierChange={setCarrier}

@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
-import { errorMessage } from '../api/client';
-import { CloseSavingsModal } from '../components/savings/CloseSavingsModal';
-import { OpenSavingsModal } from '../components/savings/OpenSavingsModal';
-import { SavingsList } from '../components/savings/SavingsList';
-import { Alert, Button, PageHeader, PageLoading } from '../components/ui';
+import { PiggyBank, Plus } from 'lucide-react';
+import type { CloseSavingsResult, Savings as SavingsDto } from '../types';
+import { useActiveAccounts, useRefreshMoney } from '../hooks/useAccounts';
+import { savingsApi } from '../services/savings';
+import { errorMessage } from '../api';
 import { formatMoney } from '../lib/format';
-import { useActiveAccounts, useRefreshMoney } from '../hooks';
-import type { CloseSavingsResult, Savings } from '../types/savingsStatus';
-import { savingsApi } from '../api/savingsApi';
+import { Alert, Button, EmptyState, PageHeader, PageLoading } from '../components/ui';
+import { SavingsCard } from '../components/savings/SavingsCard';
+import { NewSavingsModal } from '../components/savings/NewSavingsModal';
+import { CloseSavingsModal } from '../components/savings/CloseSavingsModal';
+
 
 export default function Savings() {
   const { accounts } = useActiveAccounts();
@@ -18,14 +19,29 @@ export default function Savings() {
   const list = useQuery({ queryKey: ['savings'], queryFn: savingsApi.list });
 
   const [openNew, setOpenNew] = useState(false);
-  const [closing, setClosing] = useState<Savings | null>(null);
+  const [name, setName] = useState('');
+  const [amount, setAmount] = useState('');
+  const [term, setTerm] = useState(0);
+  const [accountId, setAccountId] = useState(0);
+  const [closing, setClosing] = useState<SavingsDto | null>(null);
   const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
 
+  const rate = rates.data?.find((r) => r.termMonths === term) ?? rates.data?.find((r) => r.termMonths > 0);
+  const account = accounts.find((a) => a.id === accountId) ?? accounts[0];
+  const projected = rate && Number(amount) > 0 ? (Number(amount) * rate.annualRate * rate.termMonths) / 1200 : 0;
+
   const open = useMutation({
-    mutationFn: (payload: { accountId: number; name: string; amount: number; termMonths: number }) =>
-      savingsApi.open(payload),
+    mutationFn: () =>
+      savingsApi.open({
+        accountId: account.id,
+        name: name.trim(),
+        amount: Number(amount),
+        termMonths: rate!.termMonths,
+      }),
     onSuccess: () => {
       setOpenNew(false);
+      setName('');
+      setAmount('');
       setFeedback({ kind: 'success', text: 'Aplicação criada!' });
       return refresh();
     },
@@ -38,10 +54,7 @@ export default function Savings() {
       setClosing(null);
       setFeedback({
         kind: 'success',
-        text: `Resgate de ${formatMoney(r.payout, r.savings.currency)} (juros ${formatMoney(
-          r.interest,
-          r.savings.currency,
-        )})${r.early ? ' — resgate antecipado' : ''}.`,
+        text: `Resgate de ${formatMoney(r.payout, r.savings.currency)} (juros ${formatMoney(r.interest, r.savings.currency)})${r.early ? ' — resgate antecipado' : ''}.`,
       });
       return refresh();
     },
@@ -55,7 +68,6 @@ export default function Savings() {
 
   const active = list.data?.filter((s) => s.status === 'ACTIVE') ?? [];
   const closed = list.data?.filter((s) => s.status === 'CLOSED') ?? [];
-  const orderedSavings = [...active, ...closed];
 
   return (
     <>
@@ -68,31 +80,56 @@ export default function Savings() {
           </Button>
         }
       />
+
       {feedback && (
         <Alert kind={feedback.kind} className="mb-4">
           {feedback.text}
         </Alert>
       )}
       {list.error && <Alert kind="error">{errorMessage(list.error)}</Alert>}
-      <SavingsList
-        items={orderedSavings}
-        onOpenNew={() => setOpenNew(true)}
-        onCloseClick={(s) => setClosing(s)}
-      />
-      <OpenSavingsModal
+
+      {!list.data?.length ? (
+        <EmptyState
+          icon={<PiggyBank />}
+          title="Você ainda não tem aplicações"
+          text="Escolha um prazo e veja seu dinheiro render."
+          action={<Button onClick={() => setOpenNew(true)}>Começar a poupar</Button>}
+        />
+      ) : (
+        <div className="space-y-4">
+          {[...active, ...closed].map((s) => (
+            <SavingsCard key={s.id} saving={s} onRequestClose={setClosing} />
+          ))}
+        </div>
+      )}
+
+      <NewSavingsModal
         open={openNew}
         onClose={() => setOpenNew(false)}
+        name={name}
+        amount={amount}
+        term={term}
+        accountId={accountId}
         accounts={accounts}
         rates={rates.data}
-        isSubmitting={open.isPending}
-        onSubmit={(payload) => {
+        selectedRate={rate}
+        selectedAccount={account}
+        projected={projected}
+        submitting={open.isPending}
+        onNameChange={setName}
+        onAmountChange={setAmount}
+        onTermChange={setTerm}
+        onAccountChange={setAccountId}
+        onSubmit={(e) => {
+          e.preventDefault();
           setFeedback(null);
-          open.mutate(payload);
+          open.mutate();
         }}
       />
+
       <CloseSavingsModal
         saving={closing}
-        isSubmitting={close.isPending}
+        submitting={close.isPending}
         onClose={() => setClosing(null)}
         onConfirm={(id) => close.mutate(id)}
       />

@@ -1,3 +1,6 @@
+export type Direction = 'DEBIT' | 'CREDIT';
+export type Language = 'en' | 'pt' | 'es';
+
 export interface Page<T> {
   content: T[];
   page: number;
@@ -5,4 +8,13 @@ export interface Page<T> {
   totalElements: number;
   totalPages: number;
   last: boolean;
+}
+
+export interface ApiErrorBody {
+  timestamp?: string;
+  status: number;
+  error?: string;
+  message: string;
+  path?: string;
+  violations?: { field: string; message: string }[];
 }

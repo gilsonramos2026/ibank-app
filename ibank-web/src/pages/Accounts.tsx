@@ -1,25 +1,23 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
-import { errorMessage } from '../api/client';
-import type { AccountType } from '../types/account';
+import { useAccounts, useRefreshMoney } from '../hooks/useAccounts';
+import { useRates } from '../hooks/useRates';
+import type { AccountType } from '../types';
+import { accountsApi } from '../services/account';
+import { errorMessage } from '../api';
 import { Alert, Button, EmptyState, PageHeader, PageLoading } from '../components/ui';
 import { AccountCard, CreateAccountModal } from '../components/accounts';
-import { useAccounts, useRates, useRefreshMoney } from '../hooks';
-import { accountsApi } from '../api';
 
 export default function Accounts() {
   const { data: accounts, isLoading, error } = useAccounts();
   const { data: rates } = useRates();
   const refresh = useRefreshMoney();
-
   const [openNew, setOpenNew] = useState(false);
   const [type, setType] = useState<AccountType>('CHECKING');
   const [currency, setCurrency] = useState('USD');
   const [copied, setCopied] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; text: string } | null>(
-    null,
-  );
+  const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
 
   const create = useMutation({
     mutationFn: () => accountsApi.create(type, currency),
@@ -30,7 +28,6 @@ export default function Accounts() {
     },
     onError: (e) => setFeedback({ kind: 'error', text: errorMessage(e) }),
   });
-
   const close = useMutation({
     mutationFn: (id: number) => accountsApi.close(id),
     onSuccess: () => {
@@ -50,18 +47,6 @@ export default function Accounts() {
     }
   }
 
-  function handleCreateSubmit(e: FormEvent) {
-    e.preventDefault();
-    setFeedback(null);
-    create.mutate();
-  }
-
-  function handleCloseAccount(id: number) {
-    if (confirm('Encerrar esta conta?')) {
-      close.mutate(id);
-    }
-  }
-
   if (isLoading) return <PageLoading />;
   if (error) return <Alert kind="error">{errorMessage(error)}</Alert>;
 
@@ -70,18 +55,9 @@ export default function Accounts() {
       <PageHeader
         title="Minhas contas"
         subtitle="Contas em várias moedas, cada uma com seu saldo."
-        action={
-          <Button onClick={() => setOpenNew(true)}>
-            <Plus className="size-4" /> Nova conta
-          </Button>
-        }
+        action={<Button onClick={() => setOpenNew(true)}><Plus className="size-4" /> Nova conta</Button>}
       />
-
-      {feedback && (
-        <Alert kind={feedback.kind} className="mb-4">
-          {feedback.text}
-        </Alert>
-      )}
+      {feedback && <Alert kind={feedback.kind} className="mb-4">{feedback.text}</Alert>}
 
       {accounts?.length ? (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -90,18 +66,14 @@ export default function Accounts() {
               key={a.id}
               account={a}
               copiedId={copied}
-              closingId={close.variables}
-              isClosing={close.isPending}
+              closing={close.isPending}
               onCopy={copy}
-              onCloseAccount={handleCloseAccount}
+              onCloseAccount={(id) => close.mutate(id)}
             />
           ))}
         </div>
       ) : (
-        <EmptyState
-          title="Você ainda não tem contas"
-          action={<Button onClick={() => setOpenNew(true)}>Abrir conta</Button>}
-        />
+        <EmptyState title="Você ainda não tem contas" action={<Button onClick={() => setOpenNew(true)}>Abrir conta</Button>} />
       )}
 
       <CreateAccountModal
@@ -113,7 +85,11 @@ export default function Accounts() {
         onClose={() => setOpenNew(false)}
         onTypeChange={setType}
         onCurrencyChange={setCurrency}
-        onSubmit={handleCreateSubmit}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setFeedback(null);
+          create.mutate();
+        }}
       />
     </>
   );

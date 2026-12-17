@@ -1,7 +1,7 @@
 import { CheckCircle2 } from 'lucide-react';
-import type { ExchangeResult } from '../../types/exchange';
-import { Button, Card, DetailRow } from '../ui';
+import { Button, Card, DetailRow } from '../../components/ui';
 import { formatMoney, formatNumber } from '../../lib/format';
+import type { ExchangeResult } from '../../types';
 
 interface ExchangeReceiptProps {
   result: ExchangeResult;

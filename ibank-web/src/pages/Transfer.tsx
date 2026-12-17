@@ -1,60 +1,66 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { errorMessage } from '../api/client';
+import {
+  errorMessage,
+} from '../api'; // ajuste para '../services/...' se os endpoints estiverem em services
 import type { Beneficiary, Transfer as TransferDto } from '../types';
-import { TransferDoneView } from '../components/transfers/TransferDoneView';
-import { TransferFormStep } from '../components/transfers/TransferFormStep';
-import { TransferOtpStep } from '../components/transfers/TransferOtpStep';
-import { useActiveAccounts, useRefreshMoney } from '../hooks';
-import { accountsApi, beneficiariesApi } from '../api';
-import { transfersApi } from '../api/transfers';
-
-type Step = 'form' | 'otp' | 'done';
-type Mode = 'ibank' | 'external';
-
-function isExternalBank(bankName?: string | null) {
-  return !!bankName && bankName.toLowerCase() !== 'ibank';
-}
+import { useActiveAccounts, useRefreshMoney } from '../hooks/useAccounts';
+import {
+  TransferDoneStep,
+  TransferFormStep,
+  TransferOtpStep,
+  type Mode,
+  type Step,
+} from '../components/transfers';
+import { biometricErrorMessage, biometricsSupported, getFingerprintAssertion } from '../lib/webauthn';
+import { beneficiariesApi, transfersApi } from '../services/transfer';
+import { accountsApi } from '../services/account';
+import { biometricsApi } from '../services/auth';
 
 export default function Transfer() {
   const location = useLocation();
-  const initialBeneficiary = (location.state as { beneficiary?: Beneficiary } | null)
-    ?.beneficiary;
-
   const refresh = useRefreshMoney();
   const { accounts } = useActiveAccounts();
-  const { data: beneficiaries } = useQuery<Beneficiary[]>({
+  const { data: beneficiaries } = useQuery({
     queryKey: ['beneficiaries'],
     queryFn: beneficiariesApi.list,
   });
 
   const [step, setStep] = useState<Step>('form');
-  const [mode, setMode] = useState<Mode>(() =>
-    isExternalBank(initialBeneficiary?.bankName) ? 'external' : 'ibank'
-  );
+  const [mode, setMode] = useState<Mode>('ibank');
   const [fromId, setFromId] = useState<number>(0);
-  const [toNumber, setToNumber] = useState(() => initialBeneficiary?.accountNumber ?? '');
-  const [bankName, setBankName] = useState(() =>
-    isExternalBank(initialBeneficiary?.bankName) ? (initialBeneficiary?.bankName ?? '') : ''
-  );
-  const [recipientName, setRecipientName] = useState(() => initialBeneficiary?.name ?? '');
+  const [toNumber, setToNumber] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [recipientName, setRecipientName] = useState('');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [save, setSave] = useState(false);
   const [transfer, setTransfer] = useState<TransferDto | null>(null);
   const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
+  const [appliedBeneficiaryKey, setAppliedBeneficiaryKey] = useState<string | null>(null);
 
   const fillFrom = (b: Beneficiary) => {
     setToNumber(b.accountNumber);
     setRecipientName(b.name);
-    const external = isExternalBank(b.bankName);
+    const external = !!b.bankName && b.bankName.toLowerCase() !== 'ibank';
     setMode(external ? 'external' : 'ibank');
     setBankName(external ? (b.bankName ?? '') : '');
   };
 
+  const stateBeneficiary = (location.state as { beneficiary?: Beneficiary } | null)?.beneficiary;
+  const beneficiaryKey = stateBeneficiary
+    ? `${stateBeneficiary.id ?? ''}:${stateBeneficiary.accountNumber}:${stateBeneficiary.bankName ?? ''}:${stateBeneficiary.name}`
+    : null;
+
+  if (beneficiaryKey && beneficiaryKey !== appliedBeneficiaryKey && stateBeneficiary) {
+    setAppliedBeneficiaryKey(beneficiaryKey);
+    fillFrom(stateBeneficiary);
+  }
+
   const from = accounts.find((a) => a.id === fromId) ?? accounts[0];
+
   const lookupEnabled = mode === 'ibank' && /^\d{6,20}$/.test(toNumber);
   const lookup = useQuery({
     queryKey: ['lookup', toNumber],
@@ -94,6 +100,27 @@ export default function Transfer() {
     onError: (e) => setError(errorMessage(e)),
   });
 
+  const { data: fingerprints } = useQuery({
+    queryKey: ['biometrics'],
+    queryFn: biometricsApi.list,
+    enabled: step === 'otp' && biometricsSupported(),
+  });
+
+  const fingerprint = useMutation({
+    mutationFn: async () => {
+      const options = await biometricsApi.transferOptions(transfer!.id);
+      const assertion = await getFingerprintAssertion(options);
+      return biometricsApi.confirmTransfer(transfer!.id, assertion);
+    },
+    onSuccess: (t) => {
+      setTransfer(t);
+      setError('');
+      setStep('done');
+      return Promise.all([refresh(), beneficiariesApi.list()]);
+    },
+    onError: (e) => setError(biometricErrorMessage(e) ?? errorMessage(e)),
+  });
+
   const resend = useMutation({
     mutationFn: () => transfersApi.resendOtp(transfer!.id),
     onSuccess: (t) => {
@@ -131,7 +158,7 @@ export default function Transfer() {
     (mode === 'ibank' ? lookup.isSuccess : !!bankName.trim() && !!recipientName.trim());
 
   if (step === 'done' && transfer) {
-    return <TransferDoneView transfer={transfer} onReset={reset} />;
+    return <TransferDoneStep transfer={transfer} onReset={reset} />;
   }
 
   if (step === 'otp' && transfer) {
@@ -140,11 +167,20 @@ export default function Transfer() {
         transfer={transfer}
         otp={otp}
         error={error}
+        hasFingerprints={!!fingerprints?.length}
+        fingerprintPending={fingerprint.isPending}
         confirmPending={confirm.isPending}
         resendPending={resend.isPending}
         cancelPending={cancel.isPending}
         onOtpChange={setOtp}
-        onConfirm={() => confirm.mutate()}
+        onFingerprintConfirm={() => {
+          setError('');
+          fingerprint.mutate();
+        }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          confirm.mutate();
+        }}
         onResend={() => resend.mutate()}
         onCancel={() => cancel.mutate()}
       />
@@ -155,8 +191,7 @@ export default function Transfer() {
     <TransferFormStep
       beneficiaries={beneficiaries}
       accounts={accounts}
-      fromId={fromId}
-      from={from}
+      fromAccount={from}
       mode={mode}
       toNumber={toNumber}
       bankName={bankName}
@@ -165,12 +200,13 @@ export default function Transfer() {
       note={note}
       save={save}
       error={error}
-      lookupEnabled={lookupEnabled}
-      lookup={lookup}
-      formValid={formValid}
       submitting={initiate.isPending}
+      formValid={formValid}
+      lookupEnabled={lookupEnabled}
+      lookupError={lookup.isError}
+      lookupData={lookup.data}
       onSelectBeneficiary={fillFrom}
-      onFromIdChange={setFromId}
+      onFromAccountChange={setFromId}
       onModeChange={setMode}
       onToNumberChange={setToNumber}
       onBankNameChange={setBankName}
@@ -178,7 +214,8 @@ export default function Transfer() {
       onAmountChange={setAmount}
       onNoteChange={setNote}
       onSaveChange={setSave}
-      onSubmit={() => {
+      onSubmit={(e) => {
+        e.preventDefault();
         setError('');
         initiate.mutate();
       }}

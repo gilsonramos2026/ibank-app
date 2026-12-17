@@ -18,16 +18,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   full?: boolean;
 }
 
-export function Button({
-  variant = 'primary',
-  loading,
-  full,
-  className,
-  children,
-  disabled,
-  type = 'button',
-  ...rest
-}: ButtonProps) {
+export function Button({ variant = 'primary', loading, full, className, children, disabled, type = 'button', ...rest }: ButtonProps) {
   return (
     <button
       type={type}

@@ -1,27 +1,27 @@
 import { useState } from 'react';
-import { ReportTab } from '../components/history/ReportTab';
-import { StatementTab } from '../components/history/StatementTab';
 import { PageHeader, Tabs } from '../components/ui';
-
-type HistoryTabKey = 'statement' | 'report';
+import { ReportView, StatementView } from '../components/history';
 
 export default function History() {
-  const [tab, setTab] = useState<HistoryTabKey>('statement');
+  const [tab, setTab] = useState<'statement' | 'report'>('statement');
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Histórico e relatórios" />
-
-      <Tabs
-        value={tab}
-        onChange={(v: string) => setTab(v as HistoryTabKey)}
-        tabs={[
-          { value: 'statement', label: 'Extrato' },
-          { value: 'report', label: 'Relatório' },
-        ]}
+    <>
+      <PageHeader
+        title="Extrato e relatório"
+        subtitle="Acompanhe tudo que entra e sai das suas contas."
       />
-
-      {tab === 'statement' ? <StatementTab /> : <ReportTab />}
-    </div>
+      <div className="mb-5">
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { value: 'statement', label: 'Extrato' },
+            { value: 'report', label: 'Relatório' },
+          ]}
+        />
+      </div>
+      {tab === 'statement' ? <StatementView /> : <ReportView />}
+    </>
   );
 }

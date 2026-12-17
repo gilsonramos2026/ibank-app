@@ -1,43 +1,39 @@
-import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { Button, Modal, Select } from '../../components/ui';
 import type { Account, CardBrand, CardType } from '../../types';
-import { Button, Modal, Select } from '../ui';
+
+export interface IssueCardForm {
+  accountId: number;
+  type: CardType;
+  brand: CardBrand;
+}
 
 interface IssueCardModalProps {
   open: boolean;
-  onClose: () => void;
   accounts: Account[];
+  form: IssueCardForm;
   loading: boolean;
-  onSubmit: (payload: { accountId: number; type: CardType; brand: CardBrand }) => void;
+  onClose: () => void;
+  onChange: (form: IssueCardForm) => void;
+  onSubmit: (e: FormEvent) => void;
 }
 
 export function IssueCardModal({
   open,
-  onClose,
   accounts,
+  form,
   loading,
+  onClose,
+  onChange,
   onSubmit,
 }: IssueCardModalProps) {
-  const [accountId, setAccountId] = useState(0);
-  const [type, setType] = useState<CardType>('DEBIT');
-  const [brand, setBrand] = useState<CardBrand>('VISA');
-
   return (
     <Modal open={open} onClose={onClose} title="Solicitar novo cartão">
-      <form
-        className="space-y-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSubmit({
-            accountId: accountId || accounts[0]?.id,
-            type,
-            brand,
-          });
-        }}
-      >
+      <form className="space-y-4" onSubmit={onSubmit}>
         <Select
           label="Conta vinculada"
-          value={accountId || accounts[0]?.id}
-          onChange={(e) => setAccountId(Number(e.target.value))}
+          value={form.accountId || accounts[0]?.id}
+          onChange={(e) => onChange({ ...form, accountId: Number(e.target.value) })}
         >
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
@@ -45,25 +41,22 @@ export function IssueCardModal({
             </option>
           ))}
         </Select>
-
         <Select
           label="Tipo"
-          value={type}
-          onChange={(e) => setType(e.target.value as CardType)}
+          value={form.type}
+          onChange={(e) => onChange({ ...form, type: e.target.value as CardType })}
         >
           <option value="DEBIT">Débito</option>
           <option value="CREDIT">Crédito</option>
         </Select>
-
         <Select
           label="Bandeira"
-          value={brand}
-          onChange={(e) => setBrand(e.target.value as CardBrand)}
+          value={form.brand}
+          onChange={(e) => onChange({ ...form, brand: e.target.value as CardBrand })}
         >
           <option value="VISA">Visa</option>
           <option value="MASTERCARD">Mastercard</option>
         </Select>
-
         <Button type="submit" full loading={loading} disabled={!accounts.length}>
           Solicitar
         </Button>

@@ -16,12 +16,10 @@ export function BalanceHero({
   monthIncome,
   monthExpense,
 }: BalanceHeroProps) {
-  const firstName = userName.split(' ')[0];
-
   return (
     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 to-brand-950 p-6 text-white shadow-lg sm:p-8">
       <div className="absolute -right-12 -top-12 size-56 rounded-full bg-white/10" />
-      <p className="relative text-sm text-brand-200">Olá, {firstName} 👋</p>
+      <p className="relative text-sm text-brand-200">Olá, {userName.split(' ')[0]} 👋</p>
       <p className="relative mt-4 text-sm text-brand-200">Saldo total ({baseCurrency})</p>
       <p className="relative text-4xl font-extrabold tabular-nums tracking-tight">
         {formatMoney(totalBalance, baseCurrency)}

@@ -1,87 +1,42 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Users } from 'lucide-react';
-import { beneficiariesApi } from '../api';
-import { errorMessage } from '../api/client';
-import { BeneficiaryCard } from '../components/beneficiaries/BeneficiaryCard';
-import { BeneficiaryFormModal } from '../components/beneficiaries/BeneficiaryFormModal';
-import { Alert, Button, EmptyState, PageHeader, PageLoading } from '../components/ui';
 import type { Beneficiary, BeneficiaryInput } from '../types';
+import { beneficiariesApi } from '../services/transfer';
+import { errorMessage } from '../api';
+import { Alert, Button, EmptyState, PageHeader, PageLoading } from '../components/ui';
+import { BeneficiaryCard, BeneficiaryFormModal } from '../components/beneficiaries';
+
+const EMPTY: BeneficiaryInput = { name: '', accountNumber: '', bankName: '', phone: '', favorite: false };
 
 export default function Beneficiaries() {
-  const queryClient = useQueryClient();
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['beneficiaries'],
-    queryFn: beneficiariesApi.list,
-  });
-
+  const qc = useQueryClient();
+  const { data, isLoading, error } = useQuery({ queryKey: ['beneficiaries'], queryFn: beneficiariesApi.list });
   const [editing, setEditing] = useState<Beneficiary | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState<BeneficiaryInput>(EMPTY);
   const [formError, setFormError] = useState('');
-  const [actionError, setActionError] = useState('');
 
-  const refreshBeneficiaries = () =>
-    queryClient.invalidateQueries({ queryKey: ['beneficiaries'] });
-
-  const saveMutation = useMutation({
-    mutationFn: (payload: BeneficiaryInput) =>
-      editing
-        ? beneficiariesApi.update(editing.id, payload)
-        : beneficiariesApi.create(payload),
-    onSuccess: async () => {
-      setModalOpen(false);
-      setEditing(null);
-      setFormError('');
-      setActionError('');
-      await refreshBeneficiaries();
+  const done = () => { setOpen(false); return qc.invalidateQueries({ queryKey: ['beneficiaries'] }); };
+  const save = useMutation({
+    mutationFn: () => {
+      const body = { ...form, bankName: form.bankName || undefined, phone: form.phone || undefined };
+      return editing ? beneficiariesApi.update(editing.id, body) : beneficiariesApi.create(body);
     },
-    onError: (err) => setFormError(errorMessage(err)),
+    onSuccess: done,
+    onError: (e) => setFormError(errorMessage(e)),
+  });
+  const remove = useMutation({ mutationFn: (id: number) => beneficiariesApi.remove(id), onSuccess: done });
+  const toggleFav = useMutation({
+    mutationFn: (b: Beneficiary) => beneficiariesApi.update(b.id, { name: b.name, accountNumber: b.accountNumber, bankName: b.bankName, phone: b.phone, favorite: !b.favorite }),
+    onSuccess: done,
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: number) => beneficiariesApi.remove(id),
-    onSuccess: async () => {
-      setActionError('');
-      await refreshBeneficiaries();
-    },
-    onError: (err) => setActionError(errorMessage(err)),
-  });
-
-  const toggleFavoriteMutation = useMutation({
-    mutationFn: (b: Beneficiary) =>
-      beneficiariesApi.update(b.id, {
-        name: b.name,
-        accountNumber: b.accountNumber,
-        bankName: b.bankName ?? undefined,
-        phone: b.phone ?? undefined,
-        favorite: !b.favorite,
-      }),
-    onSuccess: async () => {
-      setActionError('');
-      await refreshBeneficiaries();
-    },
-    onError: (err) => setActionError(errorMessage(err)),
-  });
-
-  function openCreateModal() {
-    setEditing(null);
+  function openForm(b?: Beneficiary) {
+    setEditing(b ?? null);
+    setForm(b ? { name: b.name, accountNumber: b.accountNumber, bankName: b.bankName ?? '', phone: b.phone ?? '', favorite: b.favorite } : EMPTY);
     setFormError('');
-    setActionError('');
-    setModalOpen(true);
-  }
-
-  function openEditModal(beneficiary: Beneficiary) {
-    setEditing(beneficiary);
-    setFormError('');
-    setActionError('');
-    setModalOpen(true);
-  }
-
-  function handleDelete(beneficiary: Beneficiary) {
-    if (window.confirm(`Excluir ${beneficiary.name}?`)) {
-      setActionError('');
-      deleteMutation.mutate(beneficiary.id);
-    }
+    setOpen(true);
   }
 
   if (isLoading) return <PageLoading />;
@@ -89,58 +44,35 @@ export default function Beneficiaries() {
 
   return (
     <>
-      <PageHeader
-        title="Favorecidos"
-        subtitle="Pessoas e empresas para quem você transfere com frequência."
-        action={
-          <Button onClick={openCreateModal}>
-            <Plus className="size-4" /> Novo
-          </Button>
-        }
-      />
-
-      {actionError && (
-        <div className="mb-4">
-          <Alert kind="error">{actionError}</Alert>
-        </div>
-      )}
-
+      <PageHeader title="Favorecidos" subtitle="Pessoas e empresas para quem você transfere com frequência." action={<Button onClick={() => openForm()}><Plus className="size-4" /> Novo</Button>} />
       {!data?.length ? (
-        <EmptyState
-          icon={<Users />}
-          title="Nenhum favorecido"
-          text="Salve contatos para transferir com um toque."
-          action={
-            <Button onClick={openCreateModal}>Adicionar favorecido</Button>
-          }
-        />
+        <EmptyState icon={<Users />} title="Nenhum favorecido" text="Salve contatos para transferir com um toque." action={<Button onClick={() => openForm()}>Adicionar favorecido</Button>} />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
-          {data.map((beneficiary) => (
+          {data.map((b) => (
             <BeneficiaryCard
-              key={beneficiary.id}
-              beneficiary={beneficiary}
-              onToggleFavorite={(b) => {
-                setActionError('');
-                toggleFavoriteMutation.mutate(b);
-              }}
-              onEdit={openEditModal}
-              onDelete={handleDelete}
+              key={b.id}
+              beneficiary={b}
+              onToggleFavorite={(item) => toggleFav.mutate(item)}
+              onEdit={(item) => openForm(item)}
+              onDelete={(item) => remove.mutate(item.id)}
             />
           ))}
         </div>
       )}
 
       <BeneficiaryFormModal
-        key={`${editing ? `edit-${editing.id}` : 'new'}-${modalOpen ? 'open' : 'closed'}`}
-        open={modalOpen}
+        open={open}
         editing={editing}
-        submitting={saveMutation.isPending}
-        errorMessage={formError}
-        onClose={() => setModalOpen(false)}
-        onSubmit={(payload) => {
+        form={form}
+        formError={formError}
+        loading={save.isPending}
+        onClose={() => setOpen(false)}
+        onChange={setForm}
+        onSubmit={(e) => {
+          e.preventDefault();
           setFormError('');
-          saveMutation.mutate(payload);
+          save.mutate();
         }}
       />
     </>

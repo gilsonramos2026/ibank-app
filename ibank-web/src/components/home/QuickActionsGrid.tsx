@@ -1,36 +1,9 @@
 import { Link } from 'react-router-dom';
-import {
-  ArrowLeftRight,
-  Banknote,
-  MapPin,
-  PiggyBank,
-  Receipt,
-  Send,
-  Smartphone,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
-
-interface QuickAction {
-  to: string;
-  label: string;
-  icon: LucideIcon;
-}
-
-const ACTIONS: QuickAction[] = [
-  { to: '/transfer', label: 'Transferir', icon: Send },
-  { to: '/bills', label: 'Contas', icon: Receipt },
-  { to: '/topup', label: 'Recarga', icon: Smartphone },
-  { to: '/withdraw', label: 'Saque', icon: Banknote },
-  { to: '/exchange', label: 'Câmbio', icon: ArrowLeftRight },
-  { to: '/savings', label: 'Poupança', icon: PiggyBank },
-  { to: '/beneficiaries', label: 'Favorecidos', icon: Users },
-  { to: '/branches', label: 'Agências', icon: MapPin },
-];
+import { ACTIONS } from './home.actions';
 
 export function QuickActionsGrid() {
   return (
-    <section aria-label="Atalhos" className="grid grid-cols-4 gap-3 sm:grid-cols-8">
+    <section aria-label="Atalhos" className="grid grid-cols-3 gap-3 sm:grid-cols-9">
       {ACTIONS.map(({ to, label, icon: Icon }) => (
         <Link
           key={to}
